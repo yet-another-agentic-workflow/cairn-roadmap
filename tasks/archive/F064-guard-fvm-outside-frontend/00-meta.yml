@@ -1,0 +1,17 @@
+id: F064
+title: "Stop fvm from running outside frontend"
+status: done
+epic: E17
+milestone: v0
+abstract: "Agents keep invoking fvm from the repository root although CLAUDE.md has been sharpened about it twice"
+components:
+  - meta
+depends_on: []
+impact: 6
+confidence: 7
+ease: 7
+ICE: 294
+evidence_confidence: 10
+consistency: 10
+created: 2026-08-17
+ai_confidence: 5
