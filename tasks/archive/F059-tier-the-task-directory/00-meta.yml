@@ -1,0 +1,19 @@
+id: F059
+title: "Tier the task directory and archive what is finished"
+status: done
+epic: E17
+milestone: v0
+abstract: "129 task directories, 67 of them finished and still in the way of both the maintainer and every glob"
+components:
+  - meta
+depends_on:
+  - T021
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 10
+consistency: 9
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5
