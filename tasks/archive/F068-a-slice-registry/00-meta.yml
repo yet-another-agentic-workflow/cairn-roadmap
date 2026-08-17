@@ -1,0 +1,21 @@
+id: F068
+title: "A slice registry: what each slice owns and may depend on"
+status: done
+epic: E17
+milestone: v0
+abstract: "Architecture lives in prose, so an agent cannot ask which slice a file belongs to or what it is allowed to reach"
+components:
+  - meta
+depends_on:
+  - F065
+derives_from:
+  - P004
+impact: 8
+confidence: 7
+ease: 4
+ICE: 224
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5
