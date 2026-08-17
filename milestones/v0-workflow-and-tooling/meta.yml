@@ -1,0 +1,35 @@
+id: v0
+title: "make the workflow carry the work"
+status: ready
+goal: >-
+  Take the manual toil out of running three agents in parallel, and give
+  decisions and architecture a form that can be queried and checked —
+  before returning to the product.
+target_date: null
+epics:
+  - E17
+tasks:
+  # the daily toil, in the order it stops hurting
+  - F058
+  - T021
+  - F059
+  - F060
+  # parallel work: correctness first, then visibility
+  - F061
+  - F062
+  - F064
+  - F063
+  - D011
+  # decisions
+  - F065
+  - F066
+  # architecture
+  - F068
+  - F069
+  - F070
+  - D012
+  # the skills that rest on both
+  - F071
+  - F072
+  # last: lowest confidence, needs F066 measured first
+  - F067

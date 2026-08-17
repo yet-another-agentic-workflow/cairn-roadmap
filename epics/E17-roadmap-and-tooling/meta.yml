@@ -1,0 +1,11 @@
+id: E17
+title: "Roadmap & tooling"
+status: ready
+description: >
+  How this project is built rather than what it builds: the roadmap
+  workflow, the records that hold decisions and architecture, and the
+  commands agents use to query them. Its output is leverage on every
+  other epic, and none of it ships in the product.
+
+components:
+  - meta
