@@ -1,0 +1,19 @@
+id: T021
+title: "Reference a task by its id, not by its path"
+status: done
+epic: E17
+milestone: v0
+abstract: "Path references into the task directory break the moment a task is archived"
+components:
+  - meta
+depends_on:
+  - F058
+impact: 5
+confidence: 9
+ease: 7
+ICE: 315
+evidence_confidence: 10
+consistency: 8
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5

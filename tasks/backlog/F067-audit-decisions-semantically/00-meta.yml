@@ -1,0 +1,24 @@
+id: F067
+title: "Audit the decisions for contradictions, and remember the verdicts"
+status: backlog
+epic: E17
+milestone: v0
+abstract: "Nothing checks whether two decisions that never reference each other in fact contradict each other"
+components:
+  - meta
+depends_on:
+  - F066
+impact: 7
+confidence: 5
+ease: 3
+ICE: 105
+evidence_confidence: 7
+consistency: 10
+created: 2026-08-17
+ai_confidence: 2
+ai_confidence_reason: >-
+  The shape — tool proposes suspect pairs, model judges, verdicts cached
+  by content hash — was sketched on 2026-08-17 but nothing was tried.
+  Whether it converges cheaply enough to run often is unknown, and the
+  suspect-pair heuristic is a guess. Build F066 first, then measure on the
+  real 32 before committing to this.
