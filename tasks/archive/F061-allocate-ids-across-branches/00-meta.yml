@@ -8,6 +8,8 @@ components:
   - meta
 depends_on:
   - F058
+derives_from:
+  - P001
 impact: 7
 confidence: 9
 ease: 5

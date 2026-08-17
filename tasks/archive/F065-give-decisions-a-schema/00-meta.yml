@@ -1,0 +1,20 @@
+id: F065
+title: "Give decisions a schema they can be checked against"
+status: done
+epic: E17
+milestone: v0
+abstract: "31 decisions in prose cannot be checked against each other, and an agent cannot tell which of them are its to change"
+components:
+  - meta
+depends_on: []
+derives_from:
+  - P004
+impact: 9
+confidence: 7
+ease: 3
+ICE: 189
+evidence_confidence: 9
+consistency: 8
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5

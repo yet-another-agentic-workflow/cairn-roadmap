@@ -9,6 +9,8 @@ components:
 depends_on:
   - F058
   - F059
+derives_from:
+  - P002
 impact: 8
 confidence: 9
 ease: 6

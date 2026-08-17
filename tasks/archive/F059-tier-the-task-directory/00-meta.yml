@@ -8,6 +8,8 @@ components:
   - meta
 depends_on:
   - T021
+derives_from:
+  - P002
 impact: 7
 confidence: 8
 ease: 5
