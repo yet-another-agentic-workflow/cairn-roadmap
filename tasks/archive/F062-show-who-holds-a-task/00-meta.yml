@@ -1,0 +1,18 @@
+id: F062
+title: "Show which worktree holds which task"
+status: done
+epic: E17
+milestone: v0
+abstract: "From main the board cannot say who is working on what until the work has been merged"
+components:
+  - meta
+depends_on:
+  - F058
+impact: 6
+confidence: 9
+ease: 8
+ICE: 432
+evidence_confidence: 10
+consistency: 9
+created: 2026-08-17
+ai_confidence: 5
