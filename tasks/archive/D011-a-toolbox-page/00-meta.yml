@@ -1,0 +1,19 @@
+id: D011
+title: "A toolbox page: which command answers which question"
+status: done
+epic: E17
+milestone: v0
+abstract: "The tools are growing and there is no page saying what exists, what it answers, and who it is for"
+components:
+  - meta
+depends_on:
+  - F058
+impact: 6
+confidence: 9
+ease: 6
+ICE: 324
+evidence_confidence: 10
+consistency: 10
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5
