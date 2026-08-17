@@ -1,0 +1,22 @@
+id: F069
+title: "One query for everything that governs a path"
+status: done
+epic: E17
+milestone: v0
+abstract: "An agent starting work reads four documents and hopes it found the relevant ones"
+components:
+  - meta
+depends_on:
+  - F066
+  - F068
+derives_from:
+  - P001
+impact: 9
+confidence: 8
+ease: 5
+ICE: 360
+evidence_confidence: 9
+consistency: 10
+created: 2026-08-17
+updated: 2026-08-18
+ai_confidence: 5
