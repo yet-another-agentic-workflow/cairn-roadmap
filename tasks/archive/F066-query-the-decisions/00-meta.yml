@@ -1,0 +1,22 @@
+id: F066
+title: "Query the decisions: what binds this path, what refines this one"
+status: done
+epic: E17
+milestone: v0
+abstract: "Once decisions are typed, the queries that make them usable are a filter an agent should never compute itself"
+components:
+  - meta
+depends_on:
+  - F058
+  - F065
+derives_from:
+  - P001
+impact: 8
+confidence: 9
+ease: 5
+ICE: 360
+evidence_confidence: 9
+consistency: 10
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5
