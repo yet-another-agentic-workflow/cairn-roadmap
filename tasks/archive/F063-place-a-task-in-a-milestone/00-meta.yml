@@ -1,0 +1,19 @@
+id: F063
+title: "Place a task in a milestone and in its order, in one step"
+status: done
+epic: E17
+milestone: v0
+abstract: "A task's milestone lives in two files, and editing one by hand leaves the other behind"
+components:
+  - meta
+depends_on:
+  - F058
+impact: 5
+confidence: 8
+ease: 7
+ICE: 280
+evidence_confidence: 9
+consistency: 8
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5
