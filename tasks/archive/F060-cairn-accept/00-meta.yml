@@ -1,0 +1,20 @@
+id: F060
+title: "Accept a task in one operation: done, archived, amended"
+status: done
+epic: E17
+milestone: v0
+abstract: "Setting a task done is a hand edit that is easy to forget, and fixing it afterwards costs a rebase across worktrees"
+components:
+  - meta
+depends_on:
+  - F058
+  - F059
+impact: 8
+confidence: 9
+ease: 6
+ICE: 432
+evidence_confidence: 10
+consistency: 9
+created: 2026-08-17
+updated: 2026-08-17
+ai_confidence: 5
