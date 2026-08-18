@@ -1,6 +1,6 @@
 id: T024
 title: "Separate the harness, the roadmaps and the product into repositories"
-status: in-progress
+status: done
 epic: E17
 milestone: v0
 abstract: "One history holds two products and the work records of both"

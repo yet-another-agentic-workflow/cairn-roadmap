@@ -116,3 +116,70 @@ three documents that split by hand, the reference pages' relative links,
 `roady accept`'s cross-repository arguments, and the convention in
 `instructions.md`. All of it is ordinary work whose record is its own
 commit, in the repository it lands in.
+
+---
+
+*Written after the extraction, in the store the extraction created.*
+
+## What the landing actually cost
+
+The four repositories came out clean; making them *work* took a second
+pass per repository, and none of it was in the plan:
+
+```yaml
+cairn:      its own .cairn/cairn.yml, areas.yml, ADR schema and rules,
+            and the two architecture schemas — it reads records now, so
+            it has to have some. The three principles' binds named paths
+            that no longer exist, and a record's paths may change while
+            its meaning may not, so they were repointed
+documents:  the toolbox split three ways, bin/README.md split into two
+            products' READMEs, CLAUDE.md into three. 51 relative links
+            broke; every one was found by walking the markdown and
+            testing the target, which is a check worth having as a
+            command
+stores:     every `bin/roady …` in the two stores' own pages named a
+            binary that is not in them. They now name ../cairn
+keepclone:  the hook runs the sibling tools and skips when they are not
+            there, so a clone of the product alone still builds
+```
+
+## One .cairn/ per repository, not per tool directory
+
+roady.yml first went into `cairn/roady/.cairn/`, which is where roady's
+own root is. Then `roady roadmap status` from cairn's root failed: the
+walk up from there finds no roady.yml. One file at cairn's root answers
+for both, because discovery walks up and roady is a directory inside
+cairn's repository, not a repository of its own.
+
+## accept could not survive the split unchanged
+
+It amended the commit that did the work. That commit is in another
+repository now, and there is nothing in the store to fold the transition
+into. It commits instead — in the store, as the identity in roady.yml —
+and `--sha <repo>=<sha>` is what joins the two histories.
+
+Two things bit while writing it, both about git's environment:
+
+```yaml
+-c user.name loses to GIT_AUTHOR_NAME:
+  which a pre-commit hook always sets. The identity goes in the
+  environment instead, where it wins
+git worktree add refuses inside an inherited working tree:
+  seven sweep tests fail when the suite runs from a hook. The hook
+  clears GIT_DIR and friends before running them — they are tests about
+  git's behaviour and need a clean environment to see it in
+```
+
+## The product came through untouched
+
+```text
+fvm dart run build_runner build   286 outputs
+fvm flutter analyze               No issues found!
+fvm flutter test                  1041 passed
+./gradlew test                    BUILD SUCCESSFUL
+```
+
+`lib/_gen/` is generated and gitignored, so a fresh checkout has none of
+it and the analyzer reported 1176 issues until `build_runner` ran. That
+is the ordinary first step in a new clone, and worth knowing before
+reading a number like that as damage.

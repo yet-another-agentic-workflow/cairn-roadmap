@@ -1,5 +1,18 @@
 # Result — Separate the harness, the roadmaps and the product
 
+Four repositories, where there was one. This file was written before the
+extraction — it had to be, or it would have landed nowhere — and
+finished in `cairn-roadmap`, which is where the extraction put it.
+
+```text
+/cairn               the two tools, with roady nested; 38 commits
+/cairn-roadmap       the harness's board: v0, E17, 21 tasks
+/keepclone-roadmap   the product's board: v1-v5, 111 tasks
+/keepclone           frontend, backend, and the records they are about
+/keepclone-legacy    what all four came out of, kept until they are
+                     trusted; the archive, never the source of a fifth
+```
+
 # Commit
 
 ```text
@@ -141,9 +154,42 @@ left alone:
                    reviewable as a diff against what each keeps
 ```
 
+# After the extraction
+
+Each repository needed a second pass, and the log says what each one
+cost. What is worth carrying out of it:
+
+```yaml
+cairn is a worked repository now:
+  it keeps three principles, the formats it reads them by, and a
+  vocabulary of its own. `cairn adr check` runs over it. It declares no
+  slice registry: `arch check` is a query it answers for a project, and
+  bin/tests/project/ is the project it is exercised against
+
+one .cairn/ per repository, one file per tool:
+  not one per tool directory. roady is a directory inside cairn's
+  repository, and discovery walks up, so cairn's root answers for both
+
+accept commits, and no longer amends:
+  the work is in another repository's history. The transition is one
+  commit in the store, made as roady, recording every --sha it was
+  given. `roady/doc/reference/task.md` carries the convention for a
+  change that spans two repositories
+
+the documents split by hand:
+  the toolbox three ways, the README two, CLAUDE.md three. 51 relative
+  links broke and were repaired; the four repositories now hold none
+```
+
 # Follow-up
 
 ```yaml
+a link checker is missing, and was needed four times:
+  51 broken links after the split, found by a throwaway script that
+  walks every markdown file and tests each relative target. It belongs
+  in cairn beside `adr check` — the records already point at each other
+  and nothing notices when one moves
+
 the two ratchets lose their guard:
   "exactly 2 approved exceptions, and the number only shrinks" and
   "more than 100 imports crossing a slice boundary" are keepclone's
@@ -153,16 +199,6 @@ the two ratchets lose their guard:
   an exception that should not have been added. A task should give
   keepclone that ratchet back — a number in a file the hook compares
   against, which is the shape it always had
-
-roady accept across two repositories:
-  the store is a repository of its own now. `accept` amends the commit
-  that did the work, which is in another repository, so it needs the
-  shas told to it and the store's own identity to commit under. Landed
-  after the extraction, in cairn
-
-the cross-repository convention:
-  one commit per repository, the primary one taking the footer. Written
-  into instructions.md after the extraction, before F072 needs it
 
 how a worked repository obtains its rules:
   keepclone's CLAUDE.md will point at ../cairn/roady/skills/. The
