@@ -247,11 +247,11 @@ this task changes nothing the product builds — and they are not to be run.
 ```sh
 # cairn
 python3 -m unittest discover -s bin/tests            # green, incl. friction
-bin/cairn friction list --paths | wc -l              # 17 before the first
+../cairn/bin/cairn friction list --paths | wc -l              # 17 before the first
                                                      # pass judges anything
-bin/cairn friction list | tail -1                    # "17 pending, 0 judged"
-bin/cairn friction list --all --paths | wc -l        # 17
-grep -c "^judged: \[\]" "$(bin/cairn friction store)" 2>/dev/null || \
+../cairn/bin/cairn friction list | tail -1                    # "17 pending, 0 judged"
+../cairn/bin/cairn friction list --all --paths | wc -l        # 17
+grep -c "^judged: \[\]" "$(../cairn/bin/cairn friction store)" 2>/dev/null || \
   grep -c "judged" <store>/ledger.yml                # the ledger exists
 ls doc/friction/00-RULES.md skills/workflow-retro.md doc/reference/friction.md
 grep -n "50-result" doc/principles/P003-*.md         # nothing
@@ -266,11 +266,11 @@ python3 -m unittest discover -s bin/tests            # green
 
 # keepclone
 grep -n "friction" CLAUDE.md .cairn/cairn.yml        # both name it
-../cairn/bin/cairn adr check && ../cairn/bin/cairn arch check   # clean
+../cairn/../cairn/bin/cairn adr check && ../cairn/../cairn/bin/cairn arch check   # clean
 
 # keepclone-roadmap
 grep -l "^#\+ Friction" tasks/archive/*/50-result.md | wc -l    # 0
-../cairn/roady/bin/roady task check                  # tree and status agree
+../cairn/roady/../cairn/roady/bin/roady task check                  # tree and status agree
 ```
 
 Two checks are judgement and have no command: that each imported report's

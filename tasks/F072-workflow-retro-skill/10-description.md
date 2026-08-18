@@ -16,7 +16,7 @@ The judgement needs the opposite: several tasks at once, no stake in any
 of them, and a memory of what has already been dismissed. Without that
 memory, every local annoyance gets re-litigated and the rule book grows.
 
-[P003](../../../principles/P003-repeated-violation-becomes-a-guard.md) gives
+[P003](../../../cairn/doc/principles/P003-repeated-violation-becomes-a-guard.md) gives
 the decision rule: an instruction violated twice stops being an
 instruction. Finding the *twice* is exactly what this skill is for.
 
@@ -25,7 +25,7 @@ watches five terminals; a sixth is a cost with no matching benefit.
 
 Preparation on 2026-08-18 found two things that changed the shape, both
 recorded in the
-[design note](../../../design-notes/2026-08-18-harness-and-product-split.md):
+[design note](../../../cairn/doc/design-notes/2026-08-18-harness-and-product-split.md):
 
 **The result is the wrong file.** By P002's own test — who writes it, who
 reads it, when it stops being true — `50-result.md` is handover, read once

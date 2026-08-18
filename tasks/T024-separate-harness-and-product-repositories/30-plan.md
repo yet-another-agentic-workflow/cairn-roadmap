@@ -262,11 +262,11 @@ tool/split/check_partition.sh          # every tracked file in exactly one
 # per repository, in its own checkout
 cd cairn            && python3 -m unittest discover -s bin/tests   # green
 cd cairn/roady      && python3 -m unittest discover -s bin/tests   # green
-cd keepclone        && ../cairn/bin/cairn adr check                # clean
-cd keepclone        && ../cairn/bin/cairn arch check               # clean
-cd keepclone-roadmap && ../cairn/roady/bin/roady roadmap status | wc -l
+cd keepclone        && ../cairn/../cairn/bin/cairn adr check                # clean
+cd keepclone        && ../cairn/../cairn/bin/cairn arch check               # clean
+cd keepclone-roadmap && ../cairn/roady/../cairn/roady/bin/roady roadmap status | wc -l
                                        # 111 tasks, v1-v5 only
-cd cairn-roadmap    && ../cairn/roady/bin/roady roadmap status | wc -l
+cd cairn-roadmap    && ../cairn/roady/../cairn/roady/bin/roady roadmap status | wc -l
                                        # 18 tasks, v0 only
 
 # history survived

@@ -29,7 +29,7 @@ messages that read about a tree their repository no longer contains are
 rewritten from a sha-to-message map.
 
 The target and every rejected alternative are in the
-[design note](../../../design-notes/2026-08-18-harness-and-product-split.md).
+[design note](../../../cairn/doc/design-notes/2026-08-18-harness-and-product-split.md).
 T022 made the tool configurable and T023 made it two tools; this task is
 the move, and it is deliberately moves only.
 

@@ -60,7 +60,7 @@ bin/roady_tests/{test_task,test_deriving,test_roady}.py:
   per repository and roady is a directory inside one
 
 bin/roady_lib/task/cli.py:
-  one refusal still said `bin/cairn task place`
+  one refusal still said `../cairn/bin/cairn task place`
 
 doc/architecture/traps/schema.yml:
   bin/tests/project/** is a third exclusion. A fixture's page carries a
@@ -88,8 +88,8 @@ doc/roadmap/tasks/<this task>/split/extract.sh:
 ```text
 python3 -m unittest discover -s bin/tests         331 tests, OK
 python3 -m unittest discover -s bin/roady_tests   363 tests, OK
-bin/cairn adr check · bin/cairn arch check        no findings
-bin/roady task check                              no findings
+../cairn/bin/cairn adr check · ../cairn/bin/cairn arch check        no findings
+../cairn/roady/bin/roady task check                              no findings
 ```
 
 Against the fixtures, by hand:
