@@ -1,0 +1,19 @@
+id: T023
+title: "Split the tool into cairn and roady"
+status: done
+epic: E17
+milestone: v0
+abstract: "Half the tool is a roadmap tool that should stand on its own"
+components:
+  - meta
+depends_on:
+  - T022
+impact: 7
+confidence: 7
+ease: 5
+ICE: 245
+evidence_confidence: 9
+consistency: 9
+created: 2026-08-18
+ai_confidence: 5
+ai_confidence_reason:
