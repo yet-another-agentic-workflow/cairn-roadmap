@@ -30,6 +30,11 @@ tasks:
   - D012
   # the skills that rest on both
   - F071
+  # the harness becomes its own product: seam, then split, then move
+  - T022
+  - T023
+  - T024
+  # the retro, into the structure those three leave behind
   - F072
   # last: lowest confidence, needs F066 measured first
   - F067

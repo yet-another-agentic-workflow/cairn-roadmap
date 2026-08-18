@@ -1,0 +1,20 @@
+id: T024
+title: "Separate the harness, the roadmaps and the product into repositories"
+status: ready
+epic: E17
+milestone: v0
+abstract: "One history holds two products and the work records of both"
+components:
+  - meta
+depends_on:
+  - T022
+  - T023
+impact: 8
+confidence: 7
+ease: 3
+ICE: 168
+evidence_confidence: 10
+consistency: 8
+created: 2026-08-18
+ai_confidence: 5
+ai_confidence_reason:
