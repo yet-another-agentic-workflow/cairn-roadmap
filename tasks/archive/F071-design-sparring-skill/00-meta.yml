@@ -1,0 +1,22 @@
+id: F071
+title: "A diagram-first sparring skill that leaves records behind"
+status: done
+epic: E17
+milestone: v0
+abstract: "Design sessions produce good decisions and lose the frame that produced them"
+components:
+  - meta
+depends_on:
+  - F065
+  - F068
+derives_from:
+  - P002
+impact: 9
+confidence: 6
+ease: 5
+ICE: 270
+evidence_confidence: 8
+consistency: 10
+created: 2026-08-17
+updated: 2026-08-18
+ai_confidence: 5
