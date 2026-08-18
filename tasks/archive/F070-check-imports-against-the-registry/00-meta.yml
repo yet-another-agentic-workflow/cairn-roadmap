@@ -1,0 +1,21 @@
+id: F070
+title: "Make architectural drift a failing check"
+status: done
+epic: E17
+milestone: v0
+abstract: "Whether a slice reached across a boundary is a review opinion, discovered only if someone looks"
+components:
+  - meta
+depends_on:
+  - F068
+derives_from:
+  - P001
+impact: 7
+confidence: 9
+ease: 5
+ICE: 315
+evidence_confidence: 9
+consistency: 9
+created: 2026-08-17
+updated: 2026-08-18
+ai_confidence: 5
