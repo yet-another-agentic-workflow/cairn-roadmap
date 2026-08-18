@@ -1,0 +1,22 @@
+id: D012
+title: "Re-file the traps beside what they are about"
+status: done
+epic: E17
+milestone: v0
+abstract: "Traps collected in one file are read by everyone and needed by almost nobody"
+components:
+  - meta
+depends_on:
+  - F068
+  - F069
+derives_from:
+  - P002
+impact: 6
+confidence: 8
+ease: 3
+ICE: 144
+evidence_confidence: 9
+consistency: 8
+created: 2026-08-17
+updated: 2026-08-18
+ai_confidence: 5
