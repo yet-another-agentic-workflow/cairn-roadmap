@@ -180,34 +180,3 @@ a_slug_renamed_on_one_branch_reads_as_a_duplicate: >-
   after creation. If that turns out to bite during a rebase, the escape
   is `git commit --no-verify` as for every other finding.
 ```
-
-## Friction
-
-```yaml
-the_done_gate_had_a_check_that_could_not_fail: >-
-  `grep -c "new | path" bin/README.md   # new is not planned` counts the
-  command-tree line, which lists `new` before `path` whether the command
-  exists or not. It printed 1 before the change and 1 after. The prose
-  above the tree is what says which commands exist today, and I updated
-  that by eye instead. A gate line that cannot distinguish the two
-  states reads as coverage it does not have.
-two_numbers_in_the_plan_were_wrong_in_the_same_way: >-
-  "fourteen fields empty" and "11 ms" were both written down as
-  constants during preparation and both turned out different once
-  derived or measured (thirteen, 26 ms). Neither cost anything, because
-  the code derives both — but the plan asserting a number the code is
-  supposed to derive gave two chances to be wrong and one to be caught.
-running_it_is_what_found_the_design_error: >-
-  the conflict finding was correct and unreadable — 350 characters
-  naming one committed task eight times. Nothing in the plan or the
-  tests would have shown it; driving the real command against the real
-  repository with a real duplicate did, in one line of output. The
-  fixture-shaped tests I had written first all passed.
-the_plan_named_three_functions_for_what_they_read: >-
-  `worktree_roots`, `claims`, and an `allocate` taking two roots. All
-  three had to be renamed or resignatured during execution, and each
-  time for the same reason: the name described the input rather than the
-  answer. Cheap to fix, and it did not change the design — but the
-  module sketch is the part of a plan that reads as settled and turned
-  out not to be.
-```

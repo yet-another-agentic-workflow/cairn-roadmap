@@ -206,26 +206,3 @@ roady.identity is read and applied by nothing:
   T024 gives the store a repository of its own, and that is where roady
   starts committing as itself
 ```
-
-# Friction
-
-```yaml
-the plan measured one coupling and there were three:
-  adr graph reads the roadmap, and roadmap/touching.py reads adr's glob
-  matcher. Both were invisible to a grep for "context", which is what
-  the plan's analysis grepped for. Measuring the seam by asking one
-  module what it imports finds the edges that module has, not the ones
-  the package has
-
-a rename across a repository stops at the archive:
-  36 files that must not change, 19 that must, and nothing marks the
-  boundary except knowing the rule. The scan that enforces it
-  (path_references) already knows where the archive is; a rename tool
-  that reused that knowledge would not need a person to remember it
-
-the gate counted lines and meant groups:
-  `--help | grep -cE "adr|arch"` was written as if help printed one
-  line per group. It passed for the wrong reason before the split and
-  fails for the wrong reason after it. A gate line that reads the
-  parser tree is a test, not a shell count
-```

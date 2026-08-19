@@ -205,30 +205,3 @@ how a worked repository obtains its rules:
   templating question was deferred by this task's plan and stays
   deferred
 ```
-
-# Friction
-
-```yaml
-a plan cannot measure a split it has not done:
-  19 spanning commits became 37, the four-way partition became
-  four-plus-eight, and the suites' dependence on the repository they
-  sit in was invisible until the tools had no repository. None of the
-  three was a mistake in the plan; each was a fact only the doing
-  produced. What the plan got right was the order — configuration,
-  then modules, then repositories — and that is what made each
-  surprise survivable
-
-a tool's test suite is a worked repository in disguise:
-  every backstop that says "this repository" is a dependency on the
-  project the tool grew up in. It reads as thoroughness and is
-  coupling, and it costs nothing until the tool is asked to be a
-  product. A fixture project should be how a tool tests itself from
-  the first such test, not from the split
-
-the check that guards the records refused the record of the split:
-  585 findings, because a list of task directories is a task named by
-  its path. The rule is right and the finding was right; what is
-  missing is a way to say "this file is a list of paths, on purpose",
-  which is what the traps schema already has for prose and the task
-  scan has for the archive
-```

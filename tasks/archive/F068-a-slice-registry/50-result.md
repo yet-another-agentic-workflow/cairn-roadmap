@@ -173,26 +173,3 @@ boundaries.
 - **`F069` can read the registry as it stands** — `may_depend_on` with
   the port per edge, and the approved exceptions, are the two things its
   criteria name.
-
-## Friction
-
-- **The plan's done gate contradicted its own checklist.** Item 1 asks
-  the schema to record that `patterns` was rejected; the gate then
-  greps for `patterns:` across the schema's directory expecting nothing.
-  Both were written in the same session, so a gate line that quotes a
-  field name is worth re-reading against the checklist that creates it.
-- **`arch check` cannot see a file until git can.** Every `doc:` path
-  and every `owns` glob is joined against `git ls-files`, so the check
-  reports the whole registry as broken until the new files are staged.
-  That is the same behaviour `adr check` has and it is defensible, but
-  it means "run the check" during execution really means "stage, then
-  run the check", which no skill says.
-- **The plan's edge measurement was `lib`-only while its ownership
-  criterion covered the test trees**, and the two were not reconciled
-  until execution re-measured. A plan that states a graph is stating it
-  over a scope; naming that scope in the plan would have surfaced the
-  source/test decision during preparation, where it belonged.
-- **`bin/cairn_lib/arch/errors.py` is a sixth module** the plan's file
-  list did not name. The adr and task groups both keep their error type
-  in one, and a group raising another group's error would report a
-  slice problem as a decision problem.

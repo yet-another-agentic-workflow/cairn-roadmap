@@ -190,32 +190,3 @@ Left alone deliberately:
   by the loader's `_check_task`, which is where the other rules in that
   list live. Deliberate here; if a third such rule appears, the split is
   worth revisiting.
-
-## Friction
-
-* **The plan's inventory of contradicting documents came from prose.**
-  `task-meta.schema.json` carries `schema.yml`'s status description
-  sentence for sentence and was missed, and it is the copy an editor
-  actually validates against. A grep for the sentence found it; a grep for
-  the file's role would not have.
-* **A test that drove the CLI rewrote the repository.** `task organize`
-  takes no `--roadmap` by design, so the obvious shape of the tier
-  backstop — run the command, expect "nothing to move" — moved 126
-  directories while the suite ran. The mistake was cheap here because the
-  sweep was the intended end state, and would not have been on any other
-  task.
-* **Two gate numbers were plausible and wrong.** 126 renames and a
-  `git log --follow` line both read as verifiable and neither was, one
-  because git counts files and one because the check needs a commit the
-  workflow forbids. A gate line that cannot run before the maintainer's
-  commit is worth marking as such when the plan is written.
-* **The guard cannot see the file being written.** `task check` reads
-  `git ls-files`, so a log or a result an agent has just created is
-  invisible to it until someone stages the file. Both of this task's new
-  files did contain a real path, and finding them took a hand-run scan
-  over `--cached --others`. `T021` recorded the same gap from the other
-  side; this is the second task where the fix was to remember to look.
-* **Step order hid a count.** Checklist step 10 asked for the pre-sweep
-  reading of `task check` and predicted only one of its two numbers,
-  because the boundary it relies on is created by step 11. Reading the
-  gate against the step that produces it would have caught it.

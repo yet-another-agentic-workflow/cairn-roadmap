@@ -88,13 +88,3 @@ doc: the holder is a fact about `bin/`, and `bin/doc/roadmap.md` is where
   scope, and `accept.py` is its only caller.
 * Nothing tells the maintainer that a `done` task still has a branch on
   disk; the column shows it, but only to a reader who looks.
-
-## Friction
-
-* The plan listed the tests that count fields by position and missed one
-  in another file. Adding a column to `status` breaks any test asserting
-  `split()[n]` on its output, and the suite is the only index of those.
-* The plan's own done gate contains a command that cannot demonstrate what
-  it is there for (`--roadmap /tmp`), and says so three paragraphs later.
-  The check that works needs a fixture the gate cannot express as a line
-  of shell.

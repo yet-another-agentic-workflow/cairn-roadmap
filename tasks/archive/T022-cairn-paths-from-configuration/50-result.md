@@ -177,27 +177,3 @@ the overview default is derived, not declared:
   <store>/gen/tasks.csv. If a project ever wants the overview outside
   its roadmap store, it writes the key. Nothing needs that today
 ```
-
-# Friction
-
-```yaml
-the plan's file format was written from the key names, not from the code:
-  two of nine keys said something the code did not do — the overview
-  path and the principles directory. Both were caught by the
-  byte-identical gate, which is the check that earned its place here
-
-the test suite has a working directory:
-  running it from bin/ fails a guard test that builds its fixture from
-  Path.cwd(). Pre-existing, and newly worth naming: discovery makes the
-  working directory matter to the tool as well as to the suite
-
-observed while preparing this task, and still unfiled:
-  `bin/cairn task organize` fails with "fatal: source directory is
-  empty" when the task directory is untracked — git mv has nothing to
-  move. Third instance of "a tool cannot see a file until git can"
-  (F059, F068)
-
-  28 of 33 relative links in task descriptions are broken. A link is
-  written at working-set depth and the task then changes tier, which
-  changes its depth. Nothing rewrites it
-```

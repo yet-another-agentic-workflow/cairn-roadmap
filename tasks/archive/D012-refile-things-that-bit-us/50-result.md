@@ -157,26 +157,3 @@ deliberately left alone:
   `wire-contract.md` under `traps/schema.yml`'s carve-out, with the
   ADR-0012 sentence in its prose. That works, and it is the only
   mechanism there is.
-
-## Friction
-
-* **The gate's greps cannot pass as written**, in three separate ways —
-  the task directory's own name, the milestone membership row, and
-  `grep -v "^./..."` filters that match nothing because the shell here
-  resolves `grep` to `ugrep`, which prints paths without the `./` prefix.
-  A gate whose failure mode is "everything matches" reads as a
-  catastrophe for a minute before it reads as a filter bug. `40-log.md`
-  has the detail.
-* **The routing table settled placement but not heading level.** It says
-  H3 for every `editor-screen.md` entry while naming `###` sections as
-  the destination for three of them; H4 is the only level that nests. A
-  table that decides placement is worth one more column.
-* **Re-wrapping is invisible work with a real cost.** Turning a bold
-  lead into a heading re-flows the paragraph under it, and a doc diff
-  that should be four lines becomes forty. The word-diff is the only way
-  to review it.
-* **The plan's own risk table did the work the routing table could
-  not.** Two of the four deviations were caught by it — the R2-shaped
-  duplicate and F1's missing sentence in ADR-0010 — not by reading the
-  table. A verdict of `drop` next to a risk row saying "check whether
-  this really is a drop" is a decision that had not been made yet.

@@ -138,38 +138,3 @@ Left alone deliberately:
 * **`worktree_holding` answers for one branch at a time.** If a later
   command needs the whole map (which worktree holds what), it should
   parse the porcelain records once rather than call this per branch.
-
-# Friction
-
-**The footer keyword for a prepared task is undefined, and the
-precedent teaches the wrong answer.** (Preparation.) The proposed
-message first carried `Closes` naming a task that was already merged,
-pattern-matched off a result file. The three existing `prepare` commits
-carry no footer at all, so git history reads as "a prepare commit has no
-footer", while what was wanted is `Prepares <ID>`.
-`instructions.md`'s footer block derives the keyword from `task.status`
-and gives three examples — `Closes`, `Creates`, `Deprecates` — none of
-them the `backlog → ready` transition; `CLAUDE.md` lists the same three.
-Neither file is wrong; the vocabulary is incomplete, and an agent
-filling the gap from git history fills it wrongly.
-
-**Friction found while preparing has no file to go in.** (Preparation.)
-`50-result.md` owns the Friction section and `40-log.md` owns
-corrections, and neither file exists until a task is executed —
-`schema.yml` requires them at `review` and `in-progress`. `roadmap
-friction` is planned to harvest result files, so an observation made
-during preparation reaches it only by being written into a file the
-preparation step does not own. Both entries above therefore lived in
-`40-log.md` for a status and a half before reaching here.
-
-**The execute skill's "start the long checks in the background" is
-written for one kind of gate.** This task's gate is a 1.4-second Python
-suite; backgrounding it and collecting it later costs more than running
-it. The instruction is right for the Flutter and Gradle gates and reads
-as unconditional.
-
-**A refusal reports the whole working tree, which during execution is
-the task's own diff.** Running the done gate's dry run mid-task prints
-fifteen lines of "uncommitted changes" to say one thing: the status is
-not `review`. Correct, and noisy in exactly the situation the gate asks
-for it.

@@ -120,29 +120,3 @@ a_second_group_in_the_harness: >-
   guard/ is now the place a PreToolUse rule goes. The next one is an
   entry in the rule table plus its tests, not a second mechanism.
 ```
-
-## Friction
-
-```yaml
-the_hook_contract_costs_a_session: >-
-  a project hook cannot be verified by the session that writes it, so
-  the last line of the done gate is always someone else's. Everything
-  else was closable by hand, which is why the plan's "verify against a
-  real session" step read as doable and was not.
-the_word_guard_now_means_two_things: >-
-  bin/README.md called task check "the guard" throughout, and this task
-  added a group called guard. One sentence had to be reworded to stay
-  readable. A group name that is also the repository's word for a
-  concept costs a little every time either is written about.
-the_plan_s_rule_was_one_word_too_literal: >-
-  "the first word of a segment decides" is the right idea and the wrong
-  implementation; `time fvm flutter test` walks past it. The rule
-  survived, the reading of it did not. A plan that names a mechanism
-  precisely is worth more than one that names it loosely — this one was
-  precise enough to be found wrong, which is the point.
-python_startup_is_the_price_of_the_group: >-
-  60 ms on every Bash call, most of it importing the roadmap group's
-  PyYAML through the shared entry point. Under the gate and not worth
-  a second entry point today, but it is a cost the next PreToolUse rule
-  does not pay again and the one after that does not either.
-```

@@ -207,32 +207,3 @@ no_record_binds_the_backend_docs:
    docs are mostly reached through `detail`. Whether F069's `cairn
    context` wants them in `binds` is its question to answer."
 ```
-
-## Friction
-
-```yaml
-the_gate_glob_predates_this_task:
-  "The plan's own frontmatter check is `for f in doc/adr/0*.md`, which
-   matches the doc/adr/00-RULES.md the same plan asks for and reports it
-   as missing frontmatter. Run with `[0-9][0-9][0-9][0-9]-*.md`. F066
-   will write this glob into a command."
-
-three_passes_over_31_files_versus_one_write:
-  "The checklist separates the mechanical migration, the judgement half
-   and derives_from into three passes, which is right about attention and
-   expensive as three edits per file. Each pass ran as a reading over the
-   whole corpus and the file was written once; 93 edits would each have
-   been a chance to eat a line."
-
-built_had_no_honest_value_for_a_superseded_record:
-  "`built` is required on decisions and ADR-0017 is superseded. Neither
-   full nor none is true of it. `partial` plus a note works, but the
-   schema does not say what the field means once a decision no longer
-   stands."
-
-modify_another_task_needed_an_exception_before_it_could_be_kept:
-  "The plan authorises eleven `derives_from` fields on other tasks, five
-   of them archived, against task-execute's `never: modify another task`.
-   The line now carries its qualifier — but the plan was written before
-   the line could permit it, so the two disagreed while the work ran."
-```

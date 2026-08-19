@@ -155,32 +155,3 @@ bin/doc/roadmap.md: the roadmap group did not change what it answers
   what: F058's two other follow-ups, walked past untouched as the
     boundary required
 ```
-
-## Friction
-
-**A gate that diffs output the workflow itself changes.** Step 1 of the
-plan captures the roadmap's output, step 11 diffs it — and step 1 of the
-skill sets the task's status, which is one of the columns `status`
-prints. Every line moved. The comparison is still worth making, but it
-has to be made against a roadmap with the status put back, and the plan
-did not say so.
-
-**A document about the guard cannot show the guard's own output.** The
-plan anticipated that a page showing the *wrong* shape must use the
-placeholder form. It turns out `task path`'s *correct* output is the
-same shape, so `bin/doc/task.md` prints the placeholder for its own
-example and explains why. Worth knowing before writing the next page
-that documents a path.
-
-**Steps 6 and 7 do not survive writing the module in one pass.** "Add
-the check, watch it report the one finding, then add the exemption" is
-three lines apart in the same file. The finding was watched by running
-the scan with the exemption emptied, which is the same evidence; a
-checklist that splits one module into two steps buys a detour.
-
-**`bin/cairn` was invoked with a relative path throughout.** Every
-command in the plan's gate reads `bin/cairn …`, which fails silently
-from anywhere but the repository root — the shell's working directory
-after a `cd frontend` for `fvm` is one such place. Nothing broke that
-was not obvious, but the gate would be sturdier written from `$(git
-rev-parse --show-toplevel)`.

@@ -165,35 +165,3 @@ doc/architecture/traps/:
        The schema carries its own prose, so nothing is missing; if a
        second file lands there, the page is worth adding
 ```
-
-## Friction
-
-**The toolbox backstop could not see the command that most needed a
-row.** `bin/tests/test_toolbox.py` reads the parser tree as groups
-holding commands. A group with no subcommand contributes nothing
-forward, so the page was never asked for a `context` row; and the
-backward scan reads the two bare words after `bin/cairn`, so the row's
-own example resolved to `("context", "frontend")` and failed. Both
-halves broke on the first bare verb the tree has ever had. It was not
-in the plan's file list, and nothing but running the suite would have
-found it.
-
-**`bin/cairn`'s own Groups docstring had gone stale unnoticed.** It
-listed four groups where five shipped — `arch` was never added when
-F068 landed. `test_cairn.py` asserts that `--help` names `roadmap` and
-nothing more, and the toolbox backstop reads the parser rather than that
-docstring, so nothing was watching. Fixed here because it sat two lines
-above the edit.
-
-**A new file is invisible to the checks until it is staged.** Both
-`arch check` and `adr check` join against `git ls-files`, so a
-just-written page is not scanned and both report clean. It reads as
-confirmation and is not: the first run of `arch check` over the new
-reference page proved nothing, and only `git add` made it true. Anything
-that verifies a new file against those checks has to stage first.
-
-**Adding the trap scan made `load_architecture` need the repository's
-file list**, so a loader that was a function of one directory now takes
-what git holds. Every fixture that loads an architecture had to gain the
-second schema — one helper, so the cost was small, but the load is no
-longer answerable from a directory alone.

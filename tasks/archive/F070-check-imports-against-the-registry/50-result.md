@@ -136,24 +136,3 @@ Deliberately left alone:
 - **`export` is not read.** Dart has none in this repository. A re-export
   would be a crossing the scan misses, and adding it is one pattern if it
   ever appears.
-
-## Friction
-
-- **The plan's file table named the rules, not the join.** Both new rule
-  groups and `arch usage` need the same answer — which declared port
-  covers this crossing — and the table put the rules in `checking.py`
-  and the rendering in `cli.py`, which leaves that answer with no home.
-  It took reading both callers to decide it belonged in `ports.py`
-  beside the resolver. A plan that names the shared question rather than
-  the two functions that ask it would have said it directly.
-- **The done gate's grep cannot return nothing for this task.** `grep -v
-  roadmap/tasks` still catches the milestone's task list, the design
-  note's chronology and a fixture id in `test_adr.py`. Every actual
-  deferral is gone, but a task whose id is in a milestone can never
-  satisfy that check literally.
-- **Two rules had to be narrowed by the existing fixtures.** Five
-  fixtures declaring an edge with no source file behind it turned every
-  `via` into a notice. Two of those were the rule double-reporting a line
-  `ports` and `fields` already own; the fixtures found it, but only
-  because they existed. A plan step of "run the new rule over the old
-  fixtures before writing the new ones" would have found it earlier.

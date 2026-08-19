@@ -131,23 +131,3 @@ Deliberately left alone:
   same thing happens twice, that is P003's shape.
 * The four planned commands need a row each when they ship; the forward
   walk will demand one on the commit that registers them.
-
-## Friction
-
-* **A gate written as a diff stat encodes a formatting decision that is
-  only visible once you try to satisfy it.** "3 files, 3 insertions, 0
-  deletions" rules out a standalone paragraph (a blank line is a second
-  insertion) and rules out appending to an existing line (a deletion).
-  The only shape left is a new final line inside the opening paragraph,
-  which held the sentence to ~72 characters. The outcome is good and the
-  gate is a real boundary check; the constraint was discovered by trying
-  rather than stated.
-* **`assertIn` over a document prints the document.** The first version
-  of the forward check dumped the whole page into the failure message
-  around one missing row. `assertTrue(needle in text, …)` with an
-  explicit message is what a documentation test wants, and nothing in
-  the testing guidance says so.
-* The plan's gap table read as complete and was a survey; a fifth gap of
-  exactly the same kind sat one section below one of the four. Finding
-  it needed reading each skill end to end rather than jumping to the
-  named sections.

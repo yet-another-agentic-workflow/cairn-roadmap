@@ -217,30 +217,3 @@ Deliberately left alone:
   does not exist and has no owning noun under the convention. Either it
   becomes `cairn arch check` (it is an import rule), or it is `T021`'s
   own command.
-
-## Friction
-
-- **The task was `ready` on `main` and `backlog` in the worktree this
-  session started in.** `task-execute` says to branch from `main` but
-  says nothing about reading the task from `main`, so the natural move —
-  reading `00-meta.yml` in the tree that is checked out — showed a task
-  with no plan and a status that fails the skill's own precondition.
-  Time went into preparing to prepare a task that was already prepared.
-  The skill's "What to read" section names paths, and paths resolve
-  against the current worktree.
-- **The plan's step 3 contradicted its step 5** — a blanket import
-  rewrite that could not hold for the one symbol step 5 moves. Both are
-  right about their own half; nothing in preparation cross-checks one
-  numbered step against another.
-- **The done gate's last check does not match what `grep` prints.** Its
-  `grep -v "^\./…"` filters never fire, because `grep -r .` emits paths
-  without the `./` prefix. The gate reports a long list of historical
-  mentions and looks like a failure. A gate written as a command is only
-  a gate if it was run once while it was being written.
-- **The plan's verification steps write to `/tmp`**, and the harness
-  requires a session scratchpad. Harmless here, but every plan that
-  names an absolute temporary path will meet the same rule.
-- **Capturing a baseline before the change is a step that can be
-  skipped by accident.** It was recoverable — `git archive main` brings
-  the old tool back — but only because the change had not been
-  committed over. Worth knowing that the recovery exists.

@@ -133,23 +133,3 @@ doc/roadmap/milestones/*/meta.yml:
 - The check reports a milestone listing an id no task carries, and
   `place` cannot clear that entry: there is no task to name it by.
   Removing a stale id is still a hand edit.
-
-## Friction
-
-- The plan asserted that `load_roadmap` warns about a task naming a
-  milestone that does not exist. It does not, and nothing else did
-  either. The claim read as a fact about the code and was one sentence
-  in a section about something else; it took a grep of every
-  `warnings.append` in the tool to find out. Preparation that names a
-  behaviour the plan then relies on is worth checking at the point it
-  is written, not at the point it is used.
-- The plan's "Where the writing lives" block and its "Task Checklist"
-  disagreed about which module owns `Position`. Two lists of the same
-  decision, written in different sections, drift the same way the two
-  milestone files do.
-- `bin/cairn task path <ID>` was the only way to reach T006's and
-  T007's files, because the working set is scanned for path
-  references and a task directory cannot be written down. That worked
-  exactly as intended — it is recorded because it is the first time
-  the rule and the tooling met in a task that had to edit another
-  task's file.

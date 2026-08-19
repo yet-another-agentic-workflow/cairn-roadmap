@@ -123,14 +123,3 @@ no ADR, no principle: a work instruction is not a decision record, and
   generator — the way `dart_cd` is parked. Nothing to do until it recurs.
 * The skill's `Version: **1.0**` will move once its outputs have been
   seen; the five siblings are at 2.0 for the same reason.
-
-## Friction
-
-* The gate's last line reads `git status --short  # 4 paths, no more`,
-  but executing any task writes `40-log.md` and `50-result.md`, so a tree
-  that satisfies the plan shows six. The intent is clear from the four it
-  names; the count is not checkable as written.
-* The plan targets 120-160 lines and the risk table names 200 as the
-  failure. Two numbers for one property, and the one in `Files to Modify`
-  is the one that reads like a boundary while the one in `Risks` is the
-  one with a stated consequence.

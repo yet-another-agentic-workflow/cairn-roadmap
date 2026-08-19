@@ -189,26 +189,3 @@ this task's plan does not open.
 
 **`adr audit`** stays planned (`F067`), and `context` and `arch check`
 stay planned (`F069`, `F070`). `bin/README.md`'s tree still names them.
-
-## Friction
-
-**The done gate contained a check that cannot pass.** The `diff` between
-`list --table` and the hand-kept table was written as a mechanical
-check, and the boundaries forbid making it pass. It is really an
-*investigation* whose output is a finding — which the Risks section did
-say, and the gate did not. A gate line that is expected to be non-empty
-reads as a failing task until the two sections are read together.
-
-**Two field shapes the plan filed as code turned out to be data.**
-`min_items` (an empty `rationale` or `binds`) and `type: date` are both
-declared in `schema.yml`, so the rules read them rather than restating
-them. The plan's guess about which corners of the schema were prose was
-pessimistic in a useful direction — nothing had to be hardcoded that the
-plan had not already allowed for.
-
-**The loader's error shape was decided by the checker's needs, not the
-plan's.** `check` has to report a record whose frontmatter will not
-parse, so the loader cannot raise on one. This is the kind of coupling
-that a file-by-file plan does not surface: `loading.py` and
-`checking.py` were listed as separate steps, and step 1 was written
-before step 6 showed what it needed.
