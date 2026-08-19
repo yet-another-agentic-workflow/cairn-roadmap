@@ -1,6 +1,6 @@
 id: F067
 title: "Audit the decisions for contradictions, and remember the verdicts"
-status: ready
+status: done
 epic: E17
 milestone: v0
 abstract: "Nothing checks whether two decisions that never reference each other in fact contradict each other"
