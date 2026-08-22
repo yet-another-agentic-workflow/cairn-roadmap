@@ -1,17 +1,23 @@
 id: F076
 title: "Report a ready task whose plan the work around it has overtaken"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E17
+milestone: v0
+abstract: "A task can be ready and unexecutable at once, and nothing reports the difference"
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
-created: 2026-08-22
-ai_confidence:
-ai_confidence_reason:
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 9
+consistency: 9
+created: 2026-08-21
+ai_confidence: 3
+ai_confidence_reason: >-
+  Three open questions in the description could move the shape: which
+  timestamp counts, which direction of the edge, and where it is
+  reported.
+derives_from:
+  - P003
