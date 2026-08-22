@@ -14,7 +14,7 @@ roadmap/
 ├── schema.yml
 ├── task-meta.schema.json
 ├── instructions.md
-├── .cairn/         this store's own configuration, and the pointer
+├── .cairn/         this store's own configuration
 ├── epics/          E01 … E17, one directory each
 ├── gen/            generated artifacts, untracked
 ├── milestones/     v1 … v5, one directory each
@@ -30,12 +30,11 @@ marks it as a store's configuration rather than a repository's: the
 project keeps one line naming this directory, and nothing is said
 twice.
 
-`.cairn/repository.local.yml` says which checkout this store belongs to
-**on this machine**, so that a command run in here answers as it does
-from the checkout. It is written by `roady roadmap store --link`, once
-per clone, and never committed — the path is this clone's, not the
-project's. A store that sits inside its own repository needs no pointer
-at all.
+The tools are run **from a checkout, never from here**: a project is
+worked by several worktrees at once, and only the working directory
+says which one a question is about. `roady task path <ID>` prints a
+directory in here for you to edit; the commands still run where you
+stand.
 
 Status is metadata; the tier is derived from it. `00-meta.yml` records
 where a task stands, `roady task organize` moves the directory to
