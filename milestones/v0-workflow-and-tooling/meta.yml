@@ -38,3 +38,4 @@ tasks:
   - F072
   # last: lowest confidence, needs F066 measured first
   - F067
+  - F073
