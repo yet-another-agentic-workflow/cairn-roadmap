@@ -1,6 +1,6 @@
 id: F073
 title: "Let the tools run from the store, not only from a checkout"
-status: ready
+status: review
 epic: E17
 milestone: v0
 abstract: "Every command refuses in the one directory the records live in"
