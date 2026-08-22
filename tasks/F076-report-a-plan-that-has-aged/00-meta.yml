@@ -1,6 +1,6 @@
 id: F076
 title: "Report a ready task whose plan the work around it has overtaken"
-status: ready
+status: review
 epic: E17
 milestone: v0
 abstract: "A task can be ready and unexecutable at once, and nothing reports the difference"
