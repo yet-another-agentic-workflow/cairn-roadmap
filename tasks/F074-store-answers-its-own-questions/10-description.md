@@ -74,37 +74,46 @@ task is why it earns its place: standing in a store with no repository,
 <store>/.cairn/roady.yml        identity, overview   is a store's own
 ```
 
-## Open questions
+## What was settled, with the maintainer
 
 ```yaml
-which commands refuse:
-  `check` and `accept` certainly. `new`, `organize`, `place`, `ready`
-  and `review` write the store and need no checkout — but `new` prints
-  a refusal naming a path relative to root, and `accept` is what a skill
-  ends in. Whether a writing command should work from the store at all
-  is a workflow decision, not a mechanical one
-
-what a refusal says:
-  it has to name the working tree it needed and why the store cannot
-  stand in for one, or the next agent files the same friction again
-
-what cairn does:
-  every cairn command reads the project — the records, the registries,
-  the tracked file list. From a store there is no project, so refusing
-  is right. Whether the message should say "run this from your worktree"
-  and whether cairn should recognise a store at all to say it is open
+what works from a store:
+  everything but `task check` and `task accept`. One rule rather than a
+  list: a command that reads a working tree refuses, and there are two.
+  The writing transitions work, which is the point — task-prepare ends
+  in `task ready` and task-execute in `task review`, and F059 was a
+  task-prepare session
 
 how a store is recognised:
-  a `.cairn/roady.yml` declaring no `store:` already means "this
-  directory is a store", and discovery already walks past it. Whether
-  that is enough, or whether a store with no configuration file should
-  also be recognised, is open
+  by its own `.cairn/roady.yml` declaring no `store:`, which is already
+  what discovery reads to decide not to stop there. A declaration, not
+  an inference; a store without one keeps refusing. Structural sniffing
+  — a directory holding `schema.yml` and `tasks/` — was rejected: a
+  directory that merely looks like a store would be treated as one
 
-whether `--roadmap` still means anything here:
-  a command run in a store is already pointed at one. The flag stays for
-  cairn's route in, but its interaction with a store-relative run is
-  unexamined
+which wins where both are true:
+  the repository. The walk remembers the first store it passes and keeps
+  going, so a store nested inside its own checkout resolves to the
+  checkout and keeps `check` and `accept` working there
+
+cairn:
+  unchanged. cairn reads a project and a store holds none, so refusing
+  is the right answer and its message already names what it looked for.
+  Recognising a store would mean `cairn_lib` learning the string
+  `roady.yml`, and that seam is the one thing keeping the two tools
+  shippable apart
+
+accept and worktrees:
+  it refuses, naming the working tree it needed. `worktree_holding`
+  could resolve the tree from the task's branch, and that is a tool
+  choosing a checkout on the maintainer's behalf — the shape F073 was
+  reverted for. A separate task if it is ever wanted
 ```
+
+This is P001 (tool narrows, agent argues) read straight: a filter that
+returns too much is harmless, and an answer that is plausible and wrong
+is dangerous. A store answering only what it can answer is the first; a
+pointer guessing a checkout was the second.
 
 # Goal
 
@@ -126,9 +135,18 @@ tree refuses rather than guessing at one.
   written from inside the store and finds a task whose description
   carries the term. This is B023, and it is the one case where the old
   behaviour did not fail but reported success on a file it never read.
+- `roady task new`, `organize`, `place`, `ready` and `review` work from
+  inside a store and commit it under the identity the store's own file
+  declares — the transitions the task skills end in.
 - `roady task check` and `roady task accept` refuse when run from a
   store, naming the working tree they needed and saying to run them from
   the worktree that holds the work. Neither guesses at a checkout.
+- A store nested inside its own repository resolves to that repository,
+  so `check` and `accept` keep working from inside it. Where both a
+  store and a repository are on the walk, the repository wins.
+- A directory that looks like a store but declares nothing is not one:
+  recognition is the declaration in `.cairn/roady.yml`, never the files
+  the directory happens to hold.
 - No file anywhere names a checkout: no pointer, no machine-local
   configuration, nothing per clone, nothing to repair. A fresh clone of
   the store works with no setup step.

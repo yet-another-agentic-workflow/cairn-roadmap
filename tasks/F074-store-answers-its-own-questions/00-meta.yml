@@ -1,24 +1,22 @@
 id: F074
 title: "Let a store answer its own board questions"
-status: backlog
+status: ready
 epic: E17
 milestone: v0
 abstract: "The board needs no checkout; only two commands do, and they say so"
 components:
   - meta
 depends_on: []
-impact: 6
-confidence: 8
-ease: 6
-ICE: 288
+impact: 7
+confidence: 9
+ease: 7
+ICE: 441
 evidence_confidence: 10
 consistency: 8
 created: 2026-08-22
 updated: 2026-08-22
-ai_confidence: 4
-ai_confidence_reason: >-
-  The mechanism is measured and the call sites are known, but which
-  commands refuse and what a refusal says is not settled, and neither
-  is what cairn does in a store.
+ai_confidence: 5
+ai_confidence_reason:
 derives_from:
   - P001
+  - P003
