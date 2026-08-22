@@ -1,6 +1,6 @@
 id: F074
 title: "Let a store answer its own board questions"
-status: ready
+status: review
 epic: E17
 milestone: v0
 abstract: "The board needs no checkout; only two commands do, and they say so"
