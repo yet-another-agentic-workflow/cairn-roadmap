@@ -1,0 +1,13 @@
+# This store's own configuration.
+#
+# It declares no store, which is what marks it as one: a command run in
+# here walks past this file, finds .cairn/repository.local.yml beside
+# it and reads the checkout that names. `roady roadmap store --link`
+# writes that pointer, which is machine-local and never committed.
+
+identity:
+  name:  roady
+  email: roady@localhost
+
+# Left to roady: <store>/gen/tasks.csv.
+overview:
