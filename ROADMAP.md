@@ -30,11 +30,19 @@ marks it as a store's configuration rather than a repository's: the
 project keeps one line naming this directory, and nothing is said
 twice.
 
-The tools are run **from a checkout, never from here**: a project is
-worked by several worktrees at once, and only the working directory
-says which one a question is about. `roady task path <ID>` prints a
-directory in here for you to edit; the commands still run where you
-stand.
+**The board's own questions answer from in here.** `roady task path
+<ID>` prints a directory in this store, and a command run there — the
+status, the next task, the overview, and the transitions a task skill
+ends in — gives the same answer it gives from any worktree. Nothing
+points anywhere for that to work: this directory is a store because
+`.cairn/roady.yml` declares no `store:` of its own.
+
+`roady task check` and `roady task accept` are the two exceptions. They
+read a working tree, a store is not one, and they refuse rather than
+name a checkout on your behalf — a project is worked by several
+worktrees at once, and any one named here would be the wrong one for
+every agent but a single one. Run those two from the worktree holding
+the work.
 
 Status is metadata; the tier is derived from it. `00-meta.yml` records
 where a task stands, `roady task organize` moves the directory to
