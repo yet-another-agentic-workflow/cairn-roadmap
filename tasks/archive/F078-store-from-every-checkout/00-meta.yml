@@ -1,6 +1,6 @@
 id: F078
 title: "Find the store from every checkout, with one flag every command takes"
-status: review
+status: done
 epic: E17
 milestone: v0
 abstract: "roady loses the store from a worktree inside the checkout, and its flags differ per command"
