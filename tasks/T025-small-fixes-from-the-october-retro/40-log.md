@@ -443,3 +443,516 @@ gate:
                                          roadmap; seven tasks for
                                          'tasks.csv', T025 among them"
 ```
+
+## Context rework
+
+After the phase-2 review, under the lead, on `fix/T025-context-rework`
+cut from ee8b9d7. The guard's rework is a separate section.
+
+```yaml
+commit: "7e2b828, fix(context): read a relative path from here and
+         from the root (the hook ran both suites and adr check)"
+baseline: {cairn: "Ran 557, OK", roady: "Ran 585, OK"}
+final: {cairn: "Ran 581, OK", roady: "Ran 585, OK", adr_check: "no
+        findings"}
+```
+
+### What a reader of the diff could not reconstruct
+
+- **Two readings of a relative path (the lead's decision).** From here
+  and from the root; the one on disk is meant; both on disk as
+  different files is refused naming both; neither, read from here. Two
+  refinements: both on disk as **one** file (a link) is that file, not
+  a refusal; and the root's reading counts only while it stays inside
+  the root — from `lib/`, `../sibling/x` is the root's `sibling/`, not
+  a directory beside the root that happens to hold `x`.
+- **The refusal cannot ask for a root-relative spelling from a
+  subdirectory**: there it is the same string. It asks for an absolute
+  path, or for the query from the root. In keepclone, `cd backend &&
+  cairn context README.md` (or `CLAUDE.md`, or `doc`) is now refused;
+  main answered `backend/README.md`.
+- **Another worktree** is judged on the placed path (`root / form`),
+  not the typed one, so a symlinked prefix is not mistaken for another
+  checkout; the deepest listed worktree holding it must be the root's.
+  `git worktree list` is asked on every `context` call (one process;
+  `present_files` already requires git).
+- **`root.resolve()` dropped from the fallback**: `Configuration.of`
+  always resolves the root, so it was a no-op (the reviewer's Q8 has
+  nothing left to mutate). The docstring says so.
+- **`repository_form` became `place`**, returning the form and the
+  rivals; nothing outside the tests used the old name.
+- **`for` lines**: a run of three or more is `a–b`, a run of two stays
+  two numbers; the list wraps at 68 columns, continuing under its first
+  number.
+- **`--json`** gets one entry per path given (main's shape); the block
+  still prints two spellings of one file once.
+- **context.md's section table** named `frontend/doc/slices/` and
+  `backend/doc/slices/` as the slice source too; fixed with arch.md and
+  `arch/__init__.py`.
+
+### Mutations
+
+Each alone against cairn's whole suite (581) by
+`$S/T025-cr-mutate.py`, which restores the file; every one killed.
+
+```yaml
+C1 root's reading never taken:            4 fail
+C2 neither exists → root's reading:       3 fail
+C3 rivals not detected:                   2 fail
+C4 one file through a link → rivals:      1 fail
+C5 root's reading kept when it climbs:    1 fail
+C6 cli does not refuse rivals:            1 fail
+W1 no other-worktree refusal:             2 fail
+W2 own checkout taken as git's main:      8 fail, 4 error
+W3 only absolute paths checked:           1 fail (../ from lib/)
+Q2 traps keyed by page:                   1 fail
+Q3 tasks keyed by status:                 1 fail
+Q4 records keyed by area:                 1 fail
+Q6 slices keyed by id:                    1 fail
+J1 json deduplicated:                     1 fail
+N1 no ranges / N2 a run of two a range:   1 fail each
+N3 not wrapped / N4 no hanging indent:    1 fail each
+Q5 header numbers left-aligned:           1 fail
+Q7 resolve first, lexical second:         2 fail
+F8 skill alone silences the warning:      1 fail
+F9 warn on every unsplittable name:       1 fail
+F10 file date in UTC:                     1 fail (TZ=UTC-14, tzset)
+F12 date pattern \d+-\d+-\d+:             1 fail
+re-run, the reviewer's others: Q1 1 fail 22 error; Q9 1 error; X1 1;
+  X2 5; X3 7; X4 6; X5 4; F11 3
+```
+
+### Gate
+
+```yaml
+item_1_absolute / from_lib / from_lib_repo_relative: "1 / 1 / 1"
+item_1_outside: "exit 1, names the path and the root"
+item_2_two_paths_may_reach: "1"
+item_2_one_path_vs_snapshot: "same"
+item_2_json_vs_main: "same, and `lib lib --json` same as main (2)"
+item_3_pointer: "1"
+item_4_optional_in_rules: "00-RULES.md:65"
+one_path_vs_main: "17 repo-relative fixture paths, all same"
+nested_worktree_scratch_repo: "absolute, relative and ../ from lib/:
+                               refused, exit 1; the nested worktree's
+                               own path answers"
+keepclone_from_backend: "backend/src/…/SyncService.kt typed both ways
+                         answers backend/sync (was 'outside every
+                         registry' typed root-relative)"
+thirty_paths_widest_line: "69 (was 120); `for 1–29`"
+```
+
+## Search rework
+
+After the phase-3 review, under the lead, on `fix/T025-search-rework`
+cut from ee8b9d7. Only `roadmap search`, its docs and `task-create`.
+
+```yaml
+commit: "882ff86, fix(roadmap): find a phrase its file wraps, and say
+         what search cannot read (the hook ran both suites and adr
+         check)"
+baseline: {cairn: "Ran 557, OK", roady: "Ran 585, OK"}
+final: {cairn: "Ran 557, OK", roady: "Ran 599, OK", adr_check: "no
+        findings"}
+```
+
+### What a reader of the diff could not reconstruct
+
+- **Whitespace (the lead's decision).** `" ".join(text.split())` on both
+  sides, after `lower()`; still a fixed string — `synccursor` does not
+  find `sync cursor`, and a test says so.
+- **`lower()`, not `casefold()` (the lead's decision).** keepclone's `ß`
+  now 42 tasks (was 508), `ﬁ` 5 (was 536), `strasse` 7 (was 8): each
+  equal to `grep -rilF` per task directory.
+- **Every file of a task is read before any is judged.** `any()` over a
+  generator stopped at the first matching file, so an unreadable file
+  sorted after it was never read and the search answered; the reference
+  now says an unreadable file stops the search, and that is only true
+  without the short-circuit. Cost is the no-match search's, which read
+  everything already.
+- **`os.walk(onerror=…)` keeps rglob's file set**: symlinked
+  directories are not descended, and `is_file()` still filters names,
+  so a dangling link or a FIFO is passed over, not an error.
+- **`.rstrip()` is load-bearing**: the loader turns a missing title
+  into `""`, and the line would end in the status padding; kept, with a
+  test, as `listing.py` does.
+- **Run-from-the-store example** now `roady roadmap overview` on the
+  PATH; verified from a copy of the fixture project
+  (`$S/T025-sr-store-example.sh`): the old second line exits 127, the
+  new one writes `gen/tasks.csv` and prints its header.
+- **Skill version stays 2.2**: ee8b9d7 is not on main, so 2.2 has not
+  shipped.
+
+### Mutations
+
+Each alone against roady's whole suite (599) by `$S/T025-sr-mutate.py`,
+which restores the file; every one killed.
+
+```yaml
+1 text not collapsed:                 2 fail
+1 term not collapsed:                 1 fail
+1 whitespace dropped, not one space:  1 fail
+2 walk without onerror:               1 fail
+2 back to rglob:                      1 fail
+3 lower -> casefold:                  2 fail
+3 case not lowered:                   5 fail
+4 strict decoding:                    1 error
+4 unreadable file skipped:            2 fail
+4 reading stops at the first match:   1 fail
+4 id not padded:                      1 fail
+4 no rstrip:                          1 fail
+5 whitespace-only term allowed:       3 fail (subtests)
+```
+
+### Gate
+
+```yaml
+real_store_misses (read-only --roadmap, $S/T025-sr-misses.py):
+  keepclone "resets the sync cursor": "B006 found (grep -i: 0 tasks)"
+  keepclone "the sync cursor": "B006 found"
+  keepclone "label list": "T011 found, 7 tasks (grep -i: 6)"
+  cairn "pre-commit hook": "F069 found, 18 tasks (grep -i: 17)"
+dash_term_three_positions: "test, `--` before the term, all exit 0"
+reference_example: "`bin/roady roadmap search -- --roadmap` from roady/:
+                    14 tasks, exit 0"
+help: "`roadmap search --help` names whitespace and `--`"
+```
+
+## Guard rework
+
+After the phase-1 review, under the lead, on `fix/T025-guard-rework`
+cut from ee8b9d7. Only the guard, `repository.inside` and one line of
+`configuration._relative_values`.
+
+```yaml
+commit: "51d02a4, fix(guard): judge pkill -f by the shell's own line,
+         correct in each worktree (the hook ran both suites and adr
+         check)"
+baseline: {cairn: "Ran 557, OK", roady: "Ran 585, OK"}
+final: {cairn: "Ran 584, OK", roady: "Ran 585, OK", adr_check: "no
+        findings"}
+timing: "median of 30, ms, through the shebang with UV_OFFLINE=1, from
+         this worktree; before / after / after again: pass `ls -l`
+         111.0 / 119.7 / 111.7; fvm refusal 112.9 / 124.9 / 114.7;
+         pkill refusal 110.9 / 113.2 / 109.6. Minimums 107–111 on every
+         run: noise, not cost"
+```
+
+### What a reader of the diff could not reconstruct
+
+- **The wrapper read here has a `< /dev/null`** after the quoted call,
+  which the brief's shape lacked; a call that redirected its own input
+  (`tr … < /proc/$$/cmdline`) went without it. `guard/shell.py` builds
+  the line with and without, and with the shell named `/bin/bash`,
+  `/usr/bin/bash` and `bash` (six lines; a match on any is a match). A
+  real call's `/proc/$$/cmdline`, its session ids replaced, equals one
+  of them (`$S/T025-gr-model-check.py`).
+- **The wrapper's directories come from the hook's environment**:
+  `CLAUDE_CONFIG_DIR` or `$HOME/.claude`, `TMPDIR` or `/tmp`, read in
+  `cli.py` and handed in; the snapshot and cwd-file ids are stand-ins of
+  the same shape.
+- **The bound is per search, 0.2 s**, in `guard/deadline.py` (setitimer
+  + SIGALRM, previous handler and remaining timer put back; off the main
+  thread it does not bound). A call is searched at most twice — verdict,
+  then the correction's check — so the worst case is about 0.4 s per
+  pkill. A timeout in the correction's check keeps the proven match and
+  drops the correction. The 28-x case: 314 ms end to end (was 18 965).
+- **Foreign is wider than the brief's list**, each a reading glibc does
+  not share: `(?…)` (`grep -E '(?i)cargo'` matches nothing), a lazy or
+  possessive quantifier, and inside a bracket expression a leading `[`,
+  a backslash, `[:` `[.` `[=`, or `--` `&&` `~~` `||` — the last two
+  sets being every FutureWarning 3.11's `re` raises for a class. The
+  warning filter is gone: a foreign pattern is never compiled, and a
+  test records warnings across the whole foreign table and finds none.
+  `(?i)cargo` and `\d+|cargo` moved from the correctable table to it.
+- **`re.DOTALL`**: glibc's `.` matches a newline and a call spans lines.
+- **`SelfMatch.compiles` became `verdict`** (`MATCHES`, `UNCOMPILED`,
+  `FOREIGN`, `SLOW`); `cli.py` words each doubt. A proven match with no
+  correction says "No bracketing of the pattern's letters frees it from
+  that line", so the missing "Run instead" has a reason.
+- **pkill's signal word**: pkill only, the first word anywhere, any
+  case — procps's `signal_option` runs before getopt over all of argv.
+- **Long options**: procps-ng 3.3.17's, plus the value-taking ones 4.x
+  added (`--cgroup`, `--env`); exact match first, else a unique prefix;
+  an ambiguous or unknown one names nothing and takes no value (pkill
+  stops with a usage error there).
+- **One bracket per top-level branch, then the check; no loop.** An
+  alternation inside a group is part of its branch: `cargo (run|test)`
+  gets `[c]argo (run|test)`, and `(vite|esbuild)` alone gets no
+  correction. guard.md says so.
+- **The scanner also drops a backslash-newline** inside double quotes
+  (POSIX's fifth). `pkill -f "a\"b"`, refused before for the pattern
+  `a\b`, now reads `a"b` and passes: the shell's line holds `a\"b`.
+- **`repository._inside` is `inside`**, imported by configuration.py;
+  context's rework (7e2b828) touches neither file.
+- **Docs**: guard.md's worktree section (renamed, anchor updated), the
+  pkill section (the wrapper, its model's edges, the reading, the
+  foreign table, the bound, the correction), "What it cannot see"
+  (command wrappers such as `timeout 5 pkill -f x`, a harness whose
+  wrapper differs, other processes holding the call); toolbox.md and
+  README no longer say every refusal carries a command.
+
+### Probes (`$S/T025-gr-probes.json`, before → after)
+
+```yaml
+"echo x*28; pkill -f '(x+x+)+y'":   "pass after 18965 ms → deny, slow, 314 ms"
+"pkill -f bash":                    "deny, Run instead '[b]ash' → deny, no correction"
+"pkill -f '[b]ash' / '[c]laude' / '[e]val' / '^/bin/bash -c source' / '^bash'":
+                                    "pass → deny, no correction"
+"cargo test && pkill -f \"^cargo\"": "deny → pass"
+"pkill -int -f cargo / -cont":      "pass → deny, '[c]argo'"
+"pkill -f 'build|test'":            "'[b][u][i][l][d]|[t]est' → '[b]uild|[t]est'"
+"pkill -f '\\d+cargo'":             "pass → deny, foreign"
+"pkill -f '[[:alpha:]]+'":          "deny as a match → deny, foreign"
+"pkill --fu cargo":                 "pass → deny, '[c]argo'"
+"pkill --sig KILL -f cargo":        "pattern KILL → pattern cargo"
+"pkill -f \"a\\\"b\"":              "deny for 'a\\b' → pass"
+"pkill -f '(?i)cargo'":             "deny, '(?i)[c]argo' → deny, foreign"
+"flutter test from this nested worktree's frontend/, hook in main":
+                                    "Run instead: fvm flutter test"
+```
+
+### Mutations
+
+Each alone against cairn's whole suite (584) by `$S/T025-gr-mutate.py`,
+which restores the file; every one killed.
+
+```yaml
+A1 flutter refusal asks no git (old gating):  1 fail
+A2 git asked on every call:                   3 fail
+B1 a timeout read as clear:                   2 error
+B2 bound five seconds, not 0.2:               1 fail
+B3 previous handler not restored:             1 fail
+B4 previous timer not restored:               1 fail
+C1 judged against the call alone:             6 fail, 7 error
+C2 correction checked against the call alone: 9 fail
+C3 call not quoted as eval quotes it:         6 fail
+C4 one spelling of the shell:                 1 error
+C5 no < /dev/null variant:                    1 error
+C6 environment not read:                      3 fail
+D1 signal names case-sensitive:               5 error
+E1 only the first branch bracketed:           1 fail, 2 error
+E2 branches split inside groups:              1 fail
+F1 nothing foreign:                           11 fail, 6 error
+F2 bracket expressions never foreign:         4 fail, 2 error
+G1 long options exact only:                   1 fail
+G2 an attached value ignored (--signal=KILL): 1 fail
+H1 no escapes in double quotes:               2 fail
+I1 provider read as a path:                   1 fail
+K1 ] first in a class not a member:           1 error
+K2 {m,n} not skipped:                         2 fail
+K4 -- does not end the options:               1 error
+K5 last operand is the pattern:               1 error
+K6 single quotes not readable as written:     1 error
+K7 -i dropped from the correction check:      1 fail
+K8 pgrep worded as pkill:                     1 fail
+```
+
+## Context rework, round 2
+
+The maintainer's option C, on `fix/T025-context-rework` after 7e2b828.
+
+```yaml
+commit: "052d035, fix(context): read a relative path from here first,
+         the root after (the hook ran both suites and adr check)"
+rule: "from here when it exists; else the root's (inside the root
+       only) when it exists; else from here. Both existing as
+       different files: answered from here, with an `also:` note
+       under the path in the block (stdout), naming the root's file
+       absolute; no refusal, exit 0. One file through a link: no
+       note. --json unchanged, no key; context.md says so"
+suites: {cairn: "Ran 583, OK", roady: "Ran 585, OK", adr_check: "no
+         findings"}
+gate: "the phase-2 lines and main comparisons as in the first round,
+       all unchanged; nested worktree still refused 3 of 3 ways"
+keepclone_from_backend: "`context README.md` answers backend/README.md,
+                         with 'also: README.md from the root is
+                         …/keepclone/README.md; give an absolute path
+                         for that one' (read-only)"
+mutations: "11, every one killed ($S/T025-cr2-mutations.txt): root wins
+            when both exist; note dropped; note on stderr; one file
+            through a link noted; note keyed by the typed path; note
+            not wrapped; note not under its number; the answered file
+            noted as passed over; and C1, C2, C5 re-run"
+not_kept: "`Placed.rivals` and the rivals refusal are gone;
+           `Placed.passed_over` holds the root's file; `lines` takes
+           the placed queries for the notes"
+```
+
+## Context rework, round 3
+
+On `fix/T025-context-rework` after 052d035, under the lead.
+
+```yaml
+commit: "07a6d59, fix(context): place a new file by the directory it
+         would be written in (the hook ran both suites and adr check)"
+rule: "a file existing in either reading: round 2's rule. Neither: the
+       same rule asked of each reading's parent directory — from here
+       when it exists, else the root's (inside the root), else from
+       here. Both there (files, or for a new file their directories)
+       and different: from here, with the `also:` note. No note when
+       the root's reading holds this one (`.` from lib/); the other
+       way round cannot happen with folded paths. Notes deduplicated
+       on (form, passed_over), first spelling kept"
+suites: {cairn: "583 -> Ran 590, OK", roady: "Ran 585, OK", adr_check:
+         "no findings"}
+gate: "phase-2 lines unchanged; 17 repo-relative fixture paths, text
+       and --json, same as main; lib/notes/ and ./lib differ from main
+       only by phase 2's normalised spelling (main: ./lib outside every
+       registry). Against 052d035, from lib/: . and ./ lose the note;
+       lib/new.dart lib/lib/new.dart -> lib/new.dart; doc/new.md
+       lib/doc/new.md -> doc/new.md; new.dart gains a note; every other
+       probe same ($S/T025-cr3-vsr2.txt)"
+keepclone_from_backend: "backend/src/…/sync/NewThing.kt answers
+                         backend/sync (was backend/backend/…, outside
+                         every registry); read-only"
+mutations: "16, every one killed ($S/T025-cr3-mutations.txt): new file
+            judged by itself; root's directory wins; new file never
+            noted; no containment check; containment reversed; link
+            compared on the readings; judged by the grandparent; N9
+            dedupe dropped; dedupe on the typed spelling; R1 R2 R4 R8
+            C1 C2 C5 re-run"
+open: "a bare new name from a subdirectory (`new.dart` from lib/,
+       `NewThing.kt` from keepclone's backend/) is always noted: the
+       root's reading's directory is the root, which always exists.
+       The choice is unaffected — here's directory is the working
+       directory. Left as specified; for the lead"
+```
+
+## Context rework, round 4
+
+The lead meant "deepest existing ancestor"; on `fix/T025-context-rework`
+after 07a6d59. It replaces round 3's parent-directory rule and settles
+round 3's open point.
+
+```yaml
+commit: "aa7f913, fix(context): mean the reading more of the path
+         exists under (the hook ran both suites and adr check)"
+rule: "for a relative path with two readings: under each base, count
+       the leading components of the folded path that exist (all =
+       the file exists). The larger count is meant; a tie is from
+       here. The `also:` note only at a tie >= 1, and not when as far
+       as both got is one place (samefile) or when the root's reading
+       holds this one; dedupe kept"
+suites: {cairn: "590 -> Ran 596, OK", roady: "Ran 585, OK", adr_check:
+         "no findings"}
+gate: "phase-2 lines unchanged; 37 same against main (one path, json,
+       json repeat; 17 paths text and --json); lib/notes/ and ./lib
+       differ only by phase 2's normalised spelling, as in round 3"
+probes:
+  keepclone_backend_read_only:
+    README.md: "backend/README.md + note naming the root's README.md"
+    backend/src/…/sync/NewThing.kt: "root's; backend/sync"
+    backend/src/…/sync/newpkg/NewThing.kt: "root's; backend/sync"
+    NewThing.kt: "backend/NewThing.kt, no note"
+    src/…/sync/SyncService.kt: "backend/src/…; backend/sync"
+  fixture_from_lib:
+    lib/new.dart: "lib/new.dart (root's)"
+    lib/newdir/x.dart: "lib/newdir/x.dart (root's)"
+    new.dart: "lib/new.dart, no note"
+    ".": "lib, no note"
+mutations: "11 ($S/T025-cr4-mutations.txt, -2.txt): killed — tie to
+            the root; count by parent only; note at a tie at nothing;
+            only the whole file counts; noted whenever both got
+            somewhere; containment dropped (needed a new test: `lib`
+            from lib/ beside lib/lib/ — `.` is now a tie at nothing);
+            link noted; N9; C1; C5. Survived, equivalent: counting past
+            the first gap — a missing component has nothing below it,
+            and the folded path has `..` only in front"
+```
+
+## Guard rework, round 2
+
+On `fix/T025-guard-rework` after 51d02a4, under the lead; the review's
+six points. Only `guard/process_pattern.py`, `cli.py`, `shell.py`, the
+guard's tests and guard.md.
+
+```yaml
+commit: "f2b88b6, fix(guard): doubt glibc's anchors and limits, and keep
+         each rule's refusal (the hook ran both suites and adr check)"
+suites: {cairn: "584 -> Ran 597, OK", roady: "Ran 585, OK", adr_check:
+         "no findings"}
+fixed:
+  anchors: "a backslash before < > ` ' is foreign (_GNU_ANCHORS);
+            guard.md's foreign table has the row. `pgrep -f '\\<claude'`
+            and `pkill -f 'bash\\>'`: deny, foreign, no correction"
+  crash: "re.compile's OverflowError and RecursionError read as
+          UNCOMPILED; cli._first_refusal runs each rule under its own
+          catch (_refusal_by), so `fvm flutter test; pkill -f
+          'x{99999999999}'` and the 1200-paren one answer with fvm's"
+  stderr: "an unclosed bracket expression is read to the pattern's end:
+           `[[`, `x[=--`, `[a--` are foreign, never compiled. Also, not
+           in the brief: `_past` skipped a `{` to the next `}` whatever
+           it opened, so `x{[[a]` and `x{\\d}` reached re.compile
+           (warnings in the fuzz). A `{` is a bound only in a form re
+           takes as one, else one character, and `?` after such a `{`
+           is not lazy"
+  stand_ins: "snapshot id `qqqq0q`, cwd file `e00e`: letters and digits
+              both. The cwd id is new on every call (`c65a`, then
+              `9615` in this session); guard.md's model edges say a
+              pattern aimed at the ids' exact values cannot be judged"
+  repeat_limit: "a {m,n} count above 32767 (RE_DUP_MAX) is UNCOMPILED
+                 before compiling; the reason now reads 'does not
+                 compile here, or pkill and pgrep would reject it (a
+                 repeat count above 32767)'"
+  pinned: "R1 a dot across a newline of the call; R2 a correction whose
+           check times out is dropped (it already was; now tested); R3
+           `--ns 1234` is --ns, not ambiguous with --nslist"
+fuzz: "$S/T025-r1b-fuzz.py, 20000 per seed, seeds 1 and 2: no crash,
+       no warning, slowest 41 / 38 ms. Corrections still killing the
+       shell: 1, `a\\-|server` -> `[a]\\-|[s]erver`, matching only the
+       real cwd id `c65a-`. Matching only via the wrapper: 3 and 3, all
+       aimed at that id (`a\\-`, `claude\\-{,2}[c]`, `()a.[c]`)"
+not_fixed: "9 and 5 of the fuzz's FALSE-NEG-CALLTEXT also match the real
+            shell ($S/T025-gr2-classify.py): a ^ after, or a $ before,
+            something that matched a newline (`claude\\n^`, `$\\n`,
+            `a.^b`). glibc holds the anchor at a newline inside a match,
+            re without MULTILINE never. Outside the brief; for the lead"
+model_check: "this shell's /proc cmdline, ids replaced, equals a model
+              line ($S/T025-gr2-model.py)"
+timing: "median of 30, ms, through the shebang with UV_OFFLINE=1: pass
+         `ls -l` 105.5; fvm refusal 108.5; pkill refusal 105.7 (round 1
+         after: 111.7 / 114.7 / 109.6)"
+mutations: "18, every one killed ($S/T025-gr2-mutations.txt): N1
+            anchors not foreign; N2a re.error only; N2b rules not
+            isolated; N3 body cut short; N4 stand-ins all digits (both,
+            each) or all letters; N5 no limit, limit + 1, lower count
+            only; N6 reason not naming pkill; N7 brace to the next };
+            N8 every brace a quantifier; R1; R2 (timed out, and any
+            non-match); R3. The review's own set re-run: R4 (signal word
+            out for pgrep too) and R8 (unbracketable branch skipped)
+            survive, as in the review; not in the brief"
+```
+
+## Guard rework, round 3
+
+Round 2's "not fixed", at the lead's word; on `fix/T025-guard-rework`
+after f2b88b6.
+
+```yaml
+commit: "ef4e08a, fix(guard): doubt a ^ or $ inside its branch, which
+         glibc holds at a newline (the hook ran both suites and adr
+         check)"
+rule: "a ^ after anything that may match a character in its branch, or
+       a $ before one, is foreign. A branch inside a group starts where
+       the group did; a closed group counts as a character crossed
+       (`(.|)^b`), so `()^a` is doubt too. `$` is the same walk over the
+       constructs reversed. guard.md's foreign table has the row, the
+       FOREIGN reason names it"
+suites: {cairn: "597 -> Ran 599, OK", roady: "Ran 585, OK", adr_check:
+         "no findings"}
+still_judged: "`^bash`, `cwd$`, `^bash|^npm$`, `(^a|^/bin/bash)`,
+               `(cwd$|zz$)` match; `^cargo|^npm$`, `^^cargo$$` pass"
+fuzz: "seeds 1 and 2, 20000 each: matching the real shell and not
+       refused, 2 and 3 (were 11 and 8), every one aimed at the real cwd
+       id (`a\\-`, `claude\\-{,2}[c]`, `()a.[c]`); the 5 call-text
+       findings left on seed 1 match the real shell nowhere (`^pkill`,
+       `'$`); correction still killing the shell: the same one,
+       `[a]\\-|[s]erver` on `c65a-`. No crash, no warning; slowest 43 /
+       35 ms"
+mutations: "8, every one killed ($S/T025-gr3-mutations.txt): ^ rule off;
+            $ rule off; rule never asked; | in a group a fresh edge; |
+            not restarting the edge; a character not ending the edge; an
+            anchor ending it; a closed group keeping it (killed after a
+            test for `(.|)^b` and `a$(|.)` was added)"
+```
