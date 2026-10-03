@@ -1,6 +1,6 @@
 id: F079
 title: "Read a Rust slice's edges from its Cargo.toml"
-status: review
+status: done
 epic: E17
 milestone: v0
 abstract: "arch check reports every Rust slice edge as unused, because it opens no .rs file"
