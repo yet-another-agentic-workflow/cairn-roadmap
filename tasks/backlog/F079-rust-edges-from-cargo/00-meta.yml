@@ -6,7 +6,8 @@ milestone: v0
 abstract: "arch check reports every Rust slice edge as unused, because it opens no .rs file"
 components:
   - meta
-depends_on: []
+depends_on:
+  - T026
 impact: 8
 confidence: 7
 ease: 5
