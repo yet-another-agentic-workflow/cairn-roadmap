@@ -1,12 +1,31 @@
 # Result
 
 Branch `chore/T026-python-311-through-uv`, cut from main at 12a5c7b.
-tip: `57dbf4f`, the lead's rework commit on 536c722 (itself the lead's commit on
-12a5c7b).
+tip: `0d28217`, the lead's rework-2 commit on 57dbf4f (the lead's rework commit on
+536c722, itself the lead's commit on 12a5c7b).
 
 ## Commit
 
-Two commits. The rework, on top:
+Three commits. The second rework, on top:
+
+```text
+fix(meta): tell a usage mistake's 2 from an answer, and pin the check
+
+The Exit codes sentences said a 2 with an error: line is uv's, but a
+usage mistake exits 2 with one too, after a usage: line. They now say
+a stderr line beginning error: is uv's, and name the usage mistake.
+
+LauncherFloorTest let the floor check move below the library import,
+which succeeds on the suite's 3.11; the below-floor run now blocks the
+import, as an old interpreter would. The worktree hook test ran the
+launcher on sys.executable and errored on 3.10; it runs the launcher,
+as a project's hook does. The refusal now names UV_PYTHON, which is
+how bin/cairn itself lands below the floor.
+
+Second rework of T026.
+```
+
+`57dbf4f`, the first rework, beneath it:
 
 ```text
 fix(meta): refuse a python below 3.11, and tell uv's 2 from an answer
@@ -48,11 +67,12 @@ Closes T026
 status: not set to in-progress or review by the executor
 roady_task_review: not run; the lead commits 40-log.md and 50-result.md
 commit: >
-  not made, in either round. The tracked pre-commit hook fails in a
+  not made, in any round. The tracked pre-commit hook fails in a
   .claude/worktrees/ worktree on cairn's ThisRepositoryTest, so each
   change was left staged on the task branch for the lead to commit. The
-  messages are above and in the session scratchpad as
-  T026-commit-message.txt and T026-rework-commit-message.txt
+  messages are above and in the session scratchpads as
+  T026-commit-message.txt, T026-rework-commit-message.txt and
+  T026-rework2-commit-message.txt
 launcher_boundary: >
   the lead relaxed "line 1 and the metadata only" for the floor check
   (rework item 2)
@@ -83,8 +103,9 @@ metadata in step.
 
 uv returns `2` for its own failures, the code both tools keep for an
 answer. Every Exit codes section and both launcher docstrings say how to
-tell them apart: a `2` from uv comes with an `error:` line on stderr,
-which the tools print only with `1`.
+tell them apart: a `2` from uv comes with a stderr line beginning
+`error:`, which the tools print only with `1`, and a usage mistake exits
+`2` too, after a `usage:` line.
 
 Where to look: `doc/reference/guard.md`, which is rewritten, and the two
 `test_interpreter.py`.
@@ -93,17 +114,18 @@ Where to look: `doc/reference/guard.md`, which is rewritten, and the two
 
 | File | Now |
 | ---- | --- |
-| `bin/cairn`, `roady/bin/roady` | Line 1 and the metadata block; a check refusing Python below 3.11 with exit 1 and a one-line message, before the library import; the Exit codes docstring names the launcher's own failures. |
+| `bin/cairn`, `roady/bin/roady` | Line 1 and the metadata block; a check refusing Python below 3.11 with exit 1 and a one-line message naming `UV_PYTHON` as the likely cause, before the library import; the Exit codes docstring names the launcher's own failures and the usage mistake. |
 | `hooks/hooks.json` | Row 2's command. |
 | `.githooks/pre-commit` | Both suites through uv on 3.11, with a header saying why and that uv must be on the client's PATH. roady's suite is run as `cd roady` … `cd ..` so the command stays one grep-able line within 80 columns. |
-| `bin/tests/test_interpreter.py`, `roady/bin/tests/test_interpreter.py` | Floor tests (row 4): the floor comes from the launcher's `requires-python` through a line match, which works on the interpreters it refuses. `LauncherFloorTest` runs the real launcher with `sys.version_info` set one minor below and at that floor: refused with the exact message and exit 1, and `--help` at the floor. The launcher's floor is a literal, kept in step by these tests rather than by parsing its own file on every call. |
+| `bin/tests/test_interpreter.py`, `roady/bin/tests/test_interpreter.py` | Floor tests (row 4): the floor comes from the launcher's `requires-python` through a line match, which works on the interpreters it refuses. `LauncherFloorTest` runs the real launcher with `sys.version_info` set one minor below and at that floor: refused with the exact message and exit 1, and `--help` at the floor. Below the floor the library's import is blocked, as on a real old interpreter, so a check moved after the import fails the test. The launcher's floor is a literal, kept in step by these tests rather than by parsing its own file on every call. |
+| `roady/bin/tests/test_worktrees.py` | The pre-commit hook in the nested-worktree test runs the launcher itself, through uv, instead of `sys.executable bin/roady`, which errored on 3.10. |
 | `bin/cairn_lib/documents.py`, `roady/bin/roady_lib/documents.py` | The install hint now says to run the launcher itself, not `python3 bin/…` (row 5). |
 | `CLAUDE.md` | Commands block on the new command plus a warning against a bare `python3`; the dependency bullet (row 9). |
 | `roady/CLAUDE.md` | `## Tests` (row 8). |
-| `README.md`, `roady/README.md` | Installation: uv and git, what uv buys, what it costs (PATH of git clients, quoting what the hook prints, ~5 ms a call, one environment per launcher path, first run needs network), and that the launcher refuses Python below 3.11. Exit codes: the launcher's own failures. Tests block. cairn's README adds why the floor is on the floor. |
+| `README.md`, `roady/README.md` | Installation: uv and git, what uv buys, what it costs (PATH of git clients, quoting what the hook prints, ~5 ms a call, one environment per launcher path, first run needs network), and that the launcher refuses Python below 3.11. Exit codes: the launcher's own failures, and a usage mistake's `2`. Tests block. cairn's README adds why the floor is on the floor. |
 | `doc/toolbox.md`, `roady/doc/toolbox.md` | The "needs" sentence. |
 | `doc/reference/guard.md` | "Turning it on" describes the plugin's hook. A new subsection, "uv's own errors exit 2, which Claude Code reads as a refusal", covers both clauses and every failure state the hook can reach — `UV_PYTHON` below the floor, a new launcher path on a warm cache — with no `trap:` block (row 6). Also changed: the needs sentence, "To turn it off" (disable the plugin), the harness-contract sentence `\|\| exit 1` made false, and the Tests block. |
-| `doc/reference/{adr,arch,context}.md`, `roady/doc/reference/{roadmap,task}.md` | Tests block; one sentence at each exit-code passage telling uv's `2` from the command's. |
+| `doc/reference/{adr,arch,context}.md`, `roady/doc/reference/{roadmap,task}.md` | Tests block; one sentence at each exit-code passage telling uv's `2` and a usage mistake's from the command's. |
 | `doc/reference/friction.md` | Tests block only. |
 
 ## Tests
@@ -119,20 +141,27 @@ suites_on_/usr/bin/python3_3.10.12:
     "this suite runs on Python 3.11 or later, the floor bin/cairn
     declares; this is 3.10.12"
   roady: >
-    568 run, 1 failure and 1 error — the floor test, naming 3.11 and
-    bin/roady; and test_worktrees' "a commit through a hook running
-    check lands", whose hook runs `sys.executable bin/roady`, which the
-    launcher now refuses on 3.10 (passes on 3.10 with the check
-    disabled in a scratch copy). One more than the gate's "the floor
-    test only"; the refusal working, not a regression
+    568 run, 1 failure — the floor test, naming 3.11 and bin/roady.
+    (Rework 1 also had test_worktrees' hook test erroring here, its
+    hook running `sys.executable bin/roady`; the hook now runs the
+    launcher, and test_worktrees is 12/12 OK on 3.11 and on 3.10)
 launcher_on_3.10:
   /usr/bin/python3 bin/cairn --help: >
     "cairn needs Python 3.11 or later, this is 3.10.12; run bin/cairn
-    itself, which starts it through uv", exit 1 (before: usage, exit 0)
+    itself, which starts it through uv, or, if you did, check
+    UV_PYTHON", exit 1 (before round 1: usage, exit 0)
   /usr/bin/python3 roady/bin/roady --help: the same for roady, exit 1
   UV_PYTHON=3.10 bin/cairn adr check: the refusal, exit 1 (before: ran
     on 3.10, "no findings", exit 0)
   UV_PYTHON=3.10 roady/bin/roady roadmap next: the refusal, exit 1
+  UV_PYTHON=/usr/bin/python3 bin/cairn --help, the same for roady: the
+    refusal naming UV_PYTHON, exit 1 (rework 2)
+usage_mistakes: >
+  bin/cairn adr chek, adr check --bogus, arch check --bogus, context
+  with no path; roady/bin/roady roadmap nxt, roadmap next --bogus, task
+  check --bogus, task accept with no id: "usage: …", then "<prog>:
+  error: …", exit 2 each. Only uv's line and cli.py's (exit 1) begin
+  with error:
 pre_commit_by_hand:
   nested_worktree: exit 1 at cairn's suite on ThisRepositoryTest only
   without_uv: >
@@ -188,8 +217,9 @@ timing_median_of_30_x3_rounds_pass_payload:
     cost: none measurable
 ```
 
-Mutations. Each ran on a scratch copy or a scratch hooks file, never on
-the worktree:
+Mutations. Through rework 1 each ran on a scratch copy or a scratch
+hooks file, never on the worktree; rework 2's last three ran on the
+worktree, with each file copied to the scratchpad first and back after:
 
 | Mutation | Expected | Seen |
 | --- | --- | --- |
@@ -205,6 +235,9 @@ the worktree:
 | cairn's launcher raised to `>=3.12`, suite on 3.11 | live test fails naming 3.12 | fails: "Python 3.12 or later … this is 3.11.16" |
 | the same on roady's launcher | same | same, naming bin/roady |
 | pre-commit back on bare `python3` (main-checkout layout) | fails on the floor test | exit 1, the floor test naming 3.11 |
+| L4: the floor check moved below the library import, each launcher, suite on 3.11 | refusal test fails | message != traceback (import halted), each suite; survived before rework 2 |
+| H: the hook test back on `sys.executable bin/roady`, suite on 3.10 | the hook test errors | ERROR, "a commit through a hook running check lands"; 12/12 OK without it |
+| M: the `UV_PYTHON` clause dropped from the refusal, each launcher | refusal test fails | message diff, each suite |
 
 Not repeated: the network-reachable cold-cache case, which would
 download into a scratch cache and proves nothing the offline lines

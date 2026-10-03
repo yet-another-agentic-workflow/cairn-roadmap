@@ -157,3 +157,45 @@ baseline:
 - **guard.md's table** gained a `UV_PYTHON` row: that state now ends
   in the launcher's refusal as a hook error, a state the table did not
   have.
+
+## Rework round 2
+
+From the lead's re-check; staged on `57dbf4f`. tip: `0d28217`, the lead's rework-2
+commit on 57dbf4f. The lead decided all four items are fixed.
+
+```yaml
+baseline:
+  repro_item_1: >
+    bin/cairn adr chek, bin/cairn adr check --bogus, roady/bin/roady
+    roadmap nxt → "usage: …" then "cairn adr: error: …" / "cairn:
+    error: …" / "roady roadmap: error: …", exit 2 each. uv's line
+    ("error: No interpreter found …", UV_PYTHON=3.99 with downloads
+    off) and the entry points' (cli.py, exit 1) begin with error:;
+    argparse's begins with the program name
+  repro_item_4: >
+    UV_PYTHON=/usr/bin/python3 bin/cairn --help → "run bin/cairn
+    itself, which starts it through uv", which is what was run
+```
+
+- **Every copy of the sentence**, found by `git grep` for `error:` and
+  `exit 2` over the Markdown and both launchers: the two launcher
+  docstrings, both READMEs, adr.md (twice), arch.md, context.md,
+  roadmap.md, task.md (twice). guard.md's "uv's own errors exit 2"
+  makes a different claim, about the guard hook, and is unchanged. The
+  usage-mistake claim was run against the command each page is about:
+  `arch check --bogus`, `context` with no path, `roadmap next --bogus`,
+  `task check --bogus`, `task accept` with no id — `usage:` then the
+  `error:` line, exit 2, each.
+- **The library import is blocked through `sys.modules[name] =
+  None`**, set in the program `run_launcher_reporting` builds when its
+  new `unimportable` parameter names a package; only the below-floor
+  test passes it. The at-floor run still imports the real library.
+- **The hook test now runs the launcher itself**, `exec <roady> task
+  check`, so the hook goes through uv as a project's does, on 3.11
+  whatever ran the suite.
+- **The refusal's new clause** is "or, if you did, check UV_PYTHON":
+  a `UV_PYTHON` naming an older interpreter is the likely way
+  `bin/cairn` itself lands below the floor (round 1's repro_item_2).
+- **The mutations ran on the worktree**, not on a scratch copy as in
+  round 0: each launcher was copied to the scratchpad first and copied
+  back after, and `git diff --summary` showed no mode change.
