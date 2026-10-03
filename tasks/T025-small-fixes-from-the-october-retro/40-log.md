@@ -177,3 +177,131 @@ timing: "median of 30, ms, same session, this branch vs the main
 next: "phase 2 (items 1–4): run its baseline lines first — items 1–4
        of the gate, the single-path snapshot to $S/T025-one-path.before"
 ```
+
+## Phase 2 — items 1, 2, 3, 4
+
+### Baseline (before the first edit)
+
+```yaml
+cairn_suite: "Ran 529, OK"
+roady_suite: "Ran 568, OK"
+adr_check: "no findings"
+item_1_absolute: "app/notes count 0"
+item_1_from_lib: "app/notes count 0"
+item_1_outside: "exit 0, a full 'outside every registry' block"
+item_2_two_paths_may_reach: "2"
+item_2_snapshot: "$S/T025-one-path.before taken; and $S/T025-p2-json.before
+                  (--json over the two paths), the --json line"
+item_3_pointer: "0"
+item_4_optional_in_rules: "nothing"
+context_md_one_block_per_path: "line 40"
+arch_help: "'Read-only queries over frontend/doc/slices/ and
+            backend/doc/slices/' (a lead's finding)"
+```
+
+The gate lines pipe, so they ran from one scratch script,
+`$S/T025-p2-gate.sh`, before and after; the harness refused none of
+them run that way.
+
+### What a reader of the diff could not reconstruct
+
+- **Row 3's typography.** An item only some paths have is followed by
+  a `for 1, 3` line in the value column, the way `exceptions` puts
+  `from` under its import. So is a section's "none" line, for the paths
+  nothing matched, and the slice section's two unowned answers stay two
+  lines ("outside every registry" and "no slice of X owns") — otherwise
+  a path absent from every `for` would have been the only way to learn
+  it had none, and P001's "every section prints its own none" would
+  have held for one path only. One path: no numbers, no `for`.
+- **Two spellings of one file are one query** (`context a $PWD/a`
+  prints one path's block). Not asked; without it the merged header
+  would list one file twice.
+- **A new `ContextError`** (`context/errors.py`), as the other groups
+  have, for the refusal. The refusal names every outside path and the
+  root, and is raised before any load, so stdout stays empty.
+- **The normalisation is a module of its own** (`context/query.py`,
+  `repository_form`), pure over (query, working directory, root): the
+  plan put it in `_run_context`; the module is what a test can drive
+  without a process.
+- **Friction: one warning, not one per field.** A report whose name
+  has no hyphen and whose frontmatter lacks the skill or the origin
+  gets one line naming the file. `FIELDS` went with the per-field
+  warnings. `model.UNDATED` stays: loading now always finds a date,
+  and the constant is the model's answer for a report built without
+  one; its comment says so.
+- **`arch --help`** names `architecture.slices` and the default schema
+  path rather than any registry; `test_cairn.py` pins it (the suite
+  already tests help text).
+- **The `doc` field, run rather than read** (`$S/T025-p2-docfield.sh`,
+  the fixture copied into a scratch git repository): a doc page that
+  was never added passes; one removed from the index but on disk
+  passes; one in the index but deleted from disk is a finding; one git
+  ignores is a finding. It is `present_files` — the working tree,
+  tracked or not, minus ignored and deleted. "Tracked files, checked"
+  was wrong; both copies of the schema now say the working tree.
+- **Found, not fixed:** cairn's own `doc/architecture/slices/schema.yml`
+  description (line 4) still calls the registries "frontend/doc/slices/
+  and backend/doc/slices/", while the same file says this copy declares
+  none. Outside the brief's two lines; reported to the lead.
+
+### Mutations
+
+Each applied alone against cairn's whole suite (557) by
+`$S/T025-p2-mutate.py`, which restores the file; every one failed at
+least one test.
+
+```yaml
+P1 queries passed as typed:                    7 fail (every path-form test)
+P2 no resolved fallback:                       1 fail (symlinked prefix)
+P3 an outside path dropped, not refused:       2 error
+P4 only the first outside path named:          1 fail
+P5 two spellings kept as two queries:          1 fail
+P6 roady asked the typed form:                 4 fail
+R1 no for line ever:                           4 fail
+R2 a for line when every path shares it:       2 fail (one-path literal)
+R3 none line dropped when some paths have rows: 1 fail
+R4 header numbered for one path too:           1 fail (one-path literal)
+R5 nothing merged, an item per path:           6 fail
+R6 record columns as wide as each row:         1 fail (one-path literal)
+R7 the two unowned answers read as one:        1 fail
+S1 no pointer at roady:                        1 fail
+F1 no date from the file:                      2 fail
+F2 the date origin stands in for the date:     2 fail
+F3 split at the first hyphen:                  4 fail
+F4 a date origin not taken whole:              1 fail
+F5 the name wins over the frontmatter:         1 fail
+F6 a name with no origin not warned about:     1 fail
+F7 a warning per missing field, as before:     5 fail
+A1 arch help names one project's registries:   1 fail
+```
+
+Not covered: the file date read in local time rather than UTC. The
+tests set the write to noon local, which is the same day in UTC
+almost everywhere; a test that could tell would depend on the
+machine's zone.
+
+### Phase 2 checkpoint
+
+```yaml
+done: [8, 6, 7, 1, 2, 3, 4]
+branch: fix/T025-small-fixes-from-the-october-retro
+tip: "bc8e7f7, phase 2's commit on c73e2fc (the hook ran both suites
+      and adr check, and passed)"
+state: "phases 1 and 2 committed; phase 3 (item 5) untouched"
+gate:
+  cairn_suite: "Ran 557, OK (baseline 529)"
+  roady_suite: "Ran 568, OK (baseline 568)"
+  adr_check: "no findings"
+  item_1_absolute: "1 (baseline 0)"
+  item_1_from_lib: "1 (baseline 0)"
+  item_1_outside: "exit 1, names /tmp/T025-elsewhere.dart and the root
+                   (baseline exit 0)"
+  item_2_two_paths_may_reach: "1 (baseline 2)"
+  item_2_one_path_diff: "no output"
+  item_2_json_diff: "no output"
+  item_3_pointer: "1 (baseline 0)"
+  item_4_optional_in_rules: "00-RULES.md:65 (baseline nothing)"
+  context_md_one_block_per_path: "nothing (baseline line 40)"
+next: "phase 3 (item 5, roady roadmap search); its commit takes
+       Closes T025"
+```

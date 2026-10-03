@@ -1,13 +1,15 @@
 # Result
 
-Phase 1 of 3 (items 8, 6, 7). Phases 2 (items 1–4) and 3 (item 5)
-are not done; this file describes the branch as phase 1 leaves it, and
-the later phases update it in place.
+Phases 1 (items 8, 6, 7) and 2 (items 1–4) of 3. Phase 3 (item 5) is
+not done; this file describes the branch as phase 2 leaves it, and
+phase 3 updates it in place.
 
 ## Commit
 
-Proposed for phase 1; no footer, because the last phase's commit takes
-`Closes T025`:
+One commit per phase on the task branch, neither with a footer: the
+last phase's commit takes `Closes T025`.
+
+Phase 1, c73e2fc (committed by the lead):
 
 ```text
 fix(guard): let fvm run in every worktree, and stop a pkill -f at its shell
@@ -29,6 +31,30 @@ pattern, and B109 lost its edits. A pkill or pgrep -f whose pattern
 matches the call's text is refused, with the pattern bracketed.
 
 T025, phase 1 of 3 (items 8, 6 and 7).
+```
+
+Phase 2, bc8e7f7 (committed by the phase-2 executor; the hook passed):
+
+```text
+fix(context): read any spelling of a path, and print what paths share once
+
+context matched an absolute path, or one typed from a component
+directory, against nothing and answered "outside every registry". A
+path is now read as the repository names it, and one outside the
+checkout is refused by name. Several paths printed the same slice,
+records and pages once per path; they are one block now, an item only
+some paths have naming them, and one path prints as it did.
+
+skills path for a task skill failed with no hint that it is roady's;
+the error now names roady skills path <name>. friction list warned
+three times per report without frontmatter, though its name and file
+carry the fields; it reads them there, and 00-RULES.md says the
+frontmatter is optional.
+
+arch's help named one project's registries, and the slice schema
+called doc: paths tracked files where the working tree is checked.
+
+T025, phase 2 of 3 (items 1 to 4).
 ```
 
 ## Summary
@@ -55,9 +81,33 @@ T025, phase 1 of 3 (items 8, 6 and 7).
   brackets literals until the corrected call passes: one for a plain
   pattern (`"[c]argo test"`), one per branch for an alternation.
 - The refusal is whichever rule fired first in the command, by segment.
+- **Item 1.** `context` reads every path as the repository names it —
+  absolute, relative to the working directory, or repo-relative — and
+  refuses, exit 1, every path outside the checkout by name with the
+  root, before loading anything. `..` is folded lexically; only a path
+  that then lands outside is resolved (a symlinked prefix). The
+  repo-relative form is the block header, the JSON `path` and what
+  roady is asked. Two spellings of one file are one query.
+- **Item 2.** Several paths are one block: a numbered header, each
+  slice (with reach and exceptions), record, trap, task and page once,
+  and `for 1, 3` under an item only some paths have — and under the
+  "none" line of the paths nothing matched, so every path gets an
+  answer in every section. One path prints byte for byte as before;
+  `--json` is unchanged.
+- **Item 3.** `skills path <unknown>` adds that the work-record skills
+  ship with roady, and `roady skills path <name>`; exit 1 as before.
+- **Item 4.** `friction list` reads a field the frontmatter leaves out
+  from the name (a trailing date whole, else after the last hyphen) and
+  the file's last-write day; the frontmatter wins where it speaks. The
+  only warnings left are frontmatter that will not parse or is not a
+  mapping, and a hyphenless name the frontmatter does not cover.
+- **Lead's findings.** `arch --help` says registries are declared in
+  the slice schema at `architecture.slices`; the schema's `doc` field
+  says the working tree is checked (run, see the log).
 
 Where to look first: `guard/cli.py:_toolchain` (when git is asked, and
-what a failure keeps) and `configuration.py:_anchor`/`_resolve`.
+what a failure keeps), `configuration.py:_anchor`/`_resolve`, and
+`context/rendering.py:_section`/`_slice_lines` (the merged block).
 
 ## Changes
 
@@ -93,17 +143,64 @@ doc/reference/guard.md: "two rules; 'A pin of any worktree counts';
 doc/toolbox.md: "the guard row names both rules and any worktree"
 README.md: "the configuration: the anchor rule; the work records: the
     nested-worktree sentence was false; the tool hook; structure"
+bin/cairn_lib/context/query.py: "new: repository_form(query, working
+    directory, root) — lexical, then resolved; None outside"
+bin/cairn_lib/context/errors.py: "new: ContextError"
+bin/cairn_lib/context/cli.py: "_queries normalises, de-duplicates and
+    refuses before any load; help text; docstring"
+bin/cairn_lib/context/rendering.py: "lines() is one block: _header,
+    _gathered (items once, with path numbers), _section (rows, the
+    none line, for lines), _slice_lines; payload unchanged"
+bin/cairn_lib/skills/catalog.py: "find's message points at roady"
+bin/cairn_lib/friction/loading.py: "_named (name → skill, origin),
+    _modified (last-write day); one warning for a hyphenless name;
+    docstrings"
+bin/cairn_lib/friction/model.py: "Report and UNDATED docstrings"
+bin/cairn_lib/arch/cli.py: "the group's help says where registries are
+    declared"
+doc/architecture/slices/schema.yml, bin/tests/project/doc/architecture/
+    slices/schema.yml: "doc: the working tree, not tracked files"
+bin/tests/test_context.py: "OnePathIsUnchangedTest (literal from the
+    pre-change renderer), SeveralPathsTest rewritten, PathFormsTest
+    (fixture: absolute, from lib/, via a symlink, outside, roady's
+    query), RepositoryFormTest; CommandTest's several-paths tests"
+bin/tests/test_friction.py: "bare reports (task and date origins, a
+    commit origin), frontmatter wins, hyphenless name warns, unparsable
+    frontmatter warns, sorting by last write"
+bin/tests/test_skills.py: "the roady pointer through the command"
+bin/tests/test_cairn.py: "arch help names architecture.slices"
+doc/reference/context.md: "any form of a path; several paths are one
+    block (example); structure; exit 1; tests"
+doc/reference/skills.md: "skills path's error and why it names roady"
+doc/reference/friction.md: "a report needs no frontmatter; warnings"
+doc/friction/00-RULES.md: "the frontmatter is optional; the name is
+    not"
+doc/toolbox.md: "context: any path form, one answer; skills path: the
+    task skills are roady's"
 ```
 
 ## Tests
 
 ```yaml
 cairn_suite: "uv run --python 3.11 --with pyyaml -m unittest discover
-              -s bin/tests → Ran 529, OK (baseline 490 with 1 failure,
-              test_this_repository_declares_where_its_records_are,
-              which now passes from this nested worktree)"
+              -s bin/tests → Ran 557, OK (phase 1's baseline 490 with 1
+              failure, test_this_repository_declares_where_its_records_are,
+              which passes from a nested worktree since phase 1; 529
+              after phase 1)"
 roady_suite: "from roady/ → Ran 568, OK"
 adr_check: "no findings"
+gate_phase_2:
+  item_1_absolute: "app/notes 1 (baseline 0)"
+  item_1_from_lib: "app/notes 1 (baseline 0)"
+  item_1_outside: "exit 1, names the path and the root (baseline 0)"
+  item_2_two_paths_may_reach: "1 (baseline 2)"
+  item_2_one_path_vs_snapshot: "no diff"
+  item_2_json_vs_baseline: "no diff"
+  item_3_pointer: "1 (baseline 0)"
+  item_4_optional_in_rules: "a line (baseline nothing)"
+  context_md_one_block_per_path: "nothing (baseline line 40)"
+mutations_phase_2: "22 applied one at a time against the whole suite;
+                    every one fails at least one test (40-log.md)"
 gate_phase_1:
   item_7_pkill_cargo_test: "deny 1 (baseline 0)"
   item_7_pkill_bracketed: "deny 0"
@@ -127,18 +224,19 @@ by_hand: "the item 7 gate payloads were fed from files through a
 
 ## Documentation
 
-Updated: `doc/reference/guard.md`, `doc/toolbox.md`, `README.md`, and
-the docstrings of `repository.py`, `configuration.py` and the guard's
-modules. Left alone: `bin/cairn`'s usage block (no line changed);
-`doc/reference/context.md` and the friction pages, which are phase 2's.
+Updated: `doc/reference/guard.md`, `context.md`, `skills.md`,
+`friction.md`, `doc/friction/00-RULES.md`, `doc/toolbox.md`,
+`README.md`, both copies of the slice schema's `doc` field, and the
+docstrings of the modules changed. Left alone: `bin/cairn`'s usage
+block (no line changed); `doc/reference/adr.md`'s "one section per
+queried path" (`adr for`, which the plan's boundaries exclude).
 
 ## Steps the lead's brief took over
 
 - The status changes and `roady task review`: not run; the task is left
   `ready` in `00-meta.yml` for the lead.
-- The commit: phase 1 is staged on the task branch, the message is in
-  the session scratchpad as `T025-phase1-commit-message.txt`, and the
-  lead commits it from the main checkout.
+- The commit: phase 1's was made by the lead from the main checkout;
+  phase 2's by its executor on the task branch, with the brief's leave.
 - The store: this file and `40-log.md` are written, not committed.
 
 ## Follow-up
@@ -146,4 +244,7 @@ modules. Left alone: `bin/cairn`'s usage block (no line changed);
 - `flutter`/`dart` refused in another worktree still get a correction
   pointing at the hook's checkout's pin: row 10 limits the git call to
   an `fvm` refusal. Reported to the lead.
-- Phases 2 and 3.
+- cairn's own slice schema description (line 4) still names
+  `frontend/doc/slices/` and `backend/doc/slices/`, which this copy
+  does not declare. Reported to the lead.
+- Phase 3.
