@@ -2,10 +2,11 @@
 
 ## Commit
 
-Two commits on `feat/F079-rust-edges-from-cargo`. The first is
-`12d5f45`, the lead's commit on 0d28217. The rework was staged and the
-lead committed it from the main checkout (see "Steps the brief took
-over"); tip: `bd593fc`, the lead's rework commit on 12d5f45.
+Three commits on `feat/F079-rust-edges-from-cargo`: `12d5f45`, the
+lead's commit on 0d28217; `bd593fc`, the lead's rework commit on it;
+and rework round 2, staged here and committed by the lead from the main
+checkout (see "Steps the brief took over"). Tip: `7380db6`, the lead's rework-2
+commit on bd593fc.
 
 ```text
 feat(arch): read a rust slice's edges from its cargo.toml
@@ -42,6 +43,22 @@ project's schema copy says what the tool reads again.
 Rework of F079.
 ```
 
+```text
+fix(arch): exclude a member by its manifest path, as cargo does
+
+Cargo excludes a member when manifest_path.starts_with(root.join(entry)):
+the path of its Cargo.toml file, compared component by component, with
+`..` kept as written and an absolute entry standing for itself. cairn
+tested the crate's directory and flattened each entry with normpath,
+so `exclude = ["x/Cargo.toml"]`, an absolute exclude, and a member
+written `x/../x` each resolved `workspace = true` through the inner
+workspace Cargo passes over: the wrong crate.
+
+Each is now pinned by a test, beside `./x/`, which already agreed.
+
+Rework of F079.
+```
+
 ## Summary
 
 Option A as decided, with all fourteen defaults as the plan wrote them,
@@ -71,10 +88,12 @@ bin/cairn_lib/arch/cargo.py (new):
   root ([lib] path, else src/lib.rs). The workspace root is
   package.workspace, else the nearest listed manifest at or above the
   member declaring [workspace] and not excluding it — Cargo's
-  is_excluded, stated in _excludes' docstring: an exclude entry at or
-  above the crate's directory, unless a members entry is too, both
-  compared as written. Only listed manifests are read; an unreadable
-  one contributes nothing. _key_lines' docstring names the three ways
+  is_excluded, stated in _excludes' and _covers' docstrings: an exclude
+  entry, joined to the workspace's directory, that is the member's
+  Cargo.toml file or above it, unless a members entry is too; compared
+  component by component, `..` kept, an absolute entry standing for
+  itself under the resolved root. Only listed manifests are read; an
+  unreadable one contributes nothing. _key_lines' docstring names the three ways
   the reported line can be wrong.
 bin/cairn_lib/arch/imports.py:
   dispatches a file named Cargo.toml to _cargo_crossings, which scopes
@@ -83,7 +102,7 @@ bin/cairn_lib/arch/imports.py:
   sources, for a workspace root outside every source root.
 bin/tests/test_arch.py:
   a Rust fixture (RUST_REGISTRIES, APP, CRYPTO, a workspace whose root
-  sits above the source root); CargoCrossingTest (27), CargoCheckTest
+  sits above the source root); CargoCrossingTest (31), CargoCheckTest
   (6), CargoWorkingTreeTest (3). WorkingTreeCheckTest's helpers moved
   into a GitTreeTestCase base; its tests are unedited.
 bin/tests/project/doc/architecture/slices/schema.yml:
@@ -96,7 +115,8 @@ doc/architecture/slices/schema.yml:
   dependency.via says a Rust via names the crate root or a glob
   covering it.
 doc/reference/arch.md:
-  the imports group row, a cargo row (with the exclude rule) and a
+  the imports group row, a cargo row (with the exclude rule as Cargo
+  applies it) and a
   paragraph under "What the import scan reads", three entries under
   "What it still cannot see", cargo.py in the Structure tree.
 doc/toolbox.md:
@@ -107,12 +127,12 @@ doc/toolbox.md:
 
 ```text
 cairn suite (uv run --python 3.11 --with pyyaml -m unittest discover
-  -s bin/tests)   486 tests, 1 failure: test_configuration
+  -s bin/tests)   490 tests, 1 failure: test_configuration
                   .ThisRepositoryTest.test_this_repository_declares_
                   where_its_records_are, the known worktree failure
                   (T025 item 8), present in the baseline too
 roady suite       568 tests, OK
-Cargo classes     36 tests, OK
+Cargo classes     40 tests, OK
 bin/cairn adr check    no findings, exit 0
 keepclone e2cee9bf (read-only, this branch's bin/cairn)
   arch check      no findings, exit 0
@@ -122,11 +142,13 @@ boundary diff (git diff --stat 0d28217 HEAD -- checking.py, ports.py,
   model.py, loading.py, roady): empty
 ```
 
-Checked by hand against cargo 1.98.1: six scratch workspaces (exclude,
+Checked by hand against cargo 1.98.1: ten scratch workspaces (exclude,
 nested exclude, glob members, explicit member, exclude above, a manifest
-that is package and workspace), cairn agreeing with `cargo metadata` on
-each. Twenty-nine mutations, each caught, are listed in 40-log.md;
-M-g, an equivalent one, was left as the lead decided.
+that is package and workspace; and an exclude written `./x/`, as
+`x/Cargo.toml`, as an absolute path, and a member written `x/../x`),
+cairn agreeing with `cargo metadata` on each. Thirty-five mutations,
+each caught, are listed in 40-log.md; M-g, an equivalent one, was left
+as the lead decided.
 
 ## Documentation
 
@@ -139,10 +161,11 @@ Updated: the slice schema and the fixture project's copy of it,
 ```yaml
 status: not set to in-progress or review by this session
 roady task review: not run; the lead puts it up
-commit: not made. The rework is staged on the task branch and the
-  message is in the session scratchpad as
-  F079-rework-commit-message.txt; the tracked pre-commit hook fails in
-  this worktree on the ThisRepositoryTest above
+commit: not made. Rework round 2 is staged on the task branch and
+  its message is in the session scratchpad as
+  F079-rework2-commit-message.txt (round 1's was
+  F079-rework-commit-message.txt); the tracked pre-commit hook fails
+  in a worktree on the ThisRepositoryTest above
 store: 40-log.md and 50-result.md written, not committed; the lead
   commits them
 boundaries: the lead waived "bin/tests/project/ is untouched" for the

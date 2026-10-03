@@ -250,3 +250,102 @@ fixture copy  diff against the shipped schema: the registries block only
 Tip: `bd593fc`, the lead's rework commit on `12d5f45`, made from the
 main checkout, where the hook ran both suites green (cairn 486 OK, roady
 568 OK).
+
+## Rework round 2, under the lead
+
+On the re-check of `bd593fc`: `_covers` compared paths otherwise than
+Cargo, and three trees Cargo accepts resolved `workspace = true` to the
+wrong crate.
+
+### Cargo's comparison, read again
+
+`src/workspace/workspace.rs` (rust-lang/cargo, fetched with `gh api`),
+`WorkspaceRootConfig::is_excluded(manifest_path)`:
+
+```text
+excluded = exclude.any(|ex|
+               manifest_path.starts_with(root_dir.join(ex)))
+explicit = members.any(|m|
+               manifest_path.starts_with(root_dir.join(m)))
+!explicit && excluded
+```
+
+`find_workspace_root_with_loader` and `get_ws_root` hand it the
+member's `Cargo.toml` path, not its directory. `Path::join` replaces the
+root with an absolute entry; `starts_with` compares components, which
+drop `.` and a trailing `/` and keep `..`. cairn tested the crate's
+directory and flattened each entry with `normpath`.
+
+```yaml
+_excludes: takes the member manifest; both sides absolute, under the
+  repository root, as Cargo holds them
+_covers: manifest.is_relative_to(PurePosixPath(root) / entry), with
+  no normpath
+the root: arrives resolved from Configuration.of; cargo.py does not
+  resolve it again (see mutation R4)
+```
+
+The reviewer's sketch made an absolute entry repository-relative
+against the root. Making both sides absolute is the same comparison
+with no branch for the absolute case, and it is what Cargo does.
+
+### Against cargo 1.98.1
+
+`cargo metadata --offline` on copies of the reviewer's v1, v3, v5, v8
+(v8's absolute entry rewritten to the copy's path) and round 1's six
+layouts, beside what `cargo.dependencies` reads for crate `x`
+(`F079-rework2-compare.py`):
+
+```text
+          cargo     before     after
+v1  ./x/            outer-b   outer-b    outer-b
+v3  x/Cargo.toml    outer-b   inner/b    outer-b
+v5  x/../x member   outer-b   inner/b    outer-b
+v8  absolute        outer-b   inner/b    outer-b
+p2                  refuses   none       none
+p3                  outer-b   outer-b    outer-b
+g1                  refuses   none       none
+g2                  crates/b  crates/b   crates/b
+g3                  refuses   none       none
+g4                  crates/b  crates/b   crates/b
+```
+
+### Tests and mutations
+
+Four tests in `CargoCrossingTest`, each an inner workspace at
+`core/crates` mapping `crypto` nowhere, so `crypto`'s root is reached
+only when the inner workspace excludes `app`: `exclude =
+["app/Cargo.toml"]`, `["./app/"]`, `members = ["app/../app"]` with
+`exclude = ["app"]`, and an absolute exclude written with the resolved
+path while the repository is loaded through a symlink.
+
+```text
+R1 member directory, not manifest     manifest-path test
+R2 normpath back on root/entry        `..` test
+R3 paths compared repo-relative       absolute test
+R4 Configuration.of not resolving     absolute test (the symlink)
+R5 raw string prefix, `.` kept        `./app/`, manifest-path, absolute
+R6 exclude ignored                    7 exclude tests
+```
+
+Each was caught. R4 first ran as "cargo.py does not resolve", with a
+`.resolve()` in `dependencies`: it survived, because Configuration.of
+already resolves the root. That `.resolve()` was taken out and the
+mutation moved to where the resolving is done.
+
+### Gate
+
+```text
+cairn suite   Ran 490 tests; FAILED (failures=1): the same
+              ThisRepositoryTest as every round, nothing else
+Cargo classes Ran 40 tests; OK
+roady suite   Ran 568 tests; OK
+adr check     no findings, exit 0
+keepclone     e2cee9bf, status --short -- core doc mobile backend empty
+              before and after
+  arch check  no findings, exit 0
+  arch usage  grep -c '/Cargo.toml$' -> 10, output identical to round 1
+staged        cargo.py, test_arch.py, doc/reference/arch.md
+```
+
+Tip: `7380db6`, the lead's rework-2 commit on `bd593fc`.
