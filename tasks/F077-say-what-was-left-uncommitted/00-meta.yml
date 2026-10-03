@@ -1,0 +1,26 @@
+id: F077
+title: "Say what each store write committed, and what it left"
+status: ready
+epic: E17
+milestone: v0
+abstract: "Each command commits a different subset of what it wrote, and none of them says which"
+components:
+  - meta
+depends_on:
+  - F080
+impact: 5
+confidence: 8
+ease: 5
+ICE: 200
+evidence_confidence: 8
+consistency: 9
+created: 2026-08-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code and two probes; the maintainer decided that
+  place commits (2026-10-03). The report's shape, committing organize's
+  orphaned deletion and moving place to task-create's last step remain
+  defaults open to veto in 30-plan.md. 5 once the maintainer has read
+  that list.
+derives_from:
+  - P003
