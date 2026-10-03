@@ -1,13 +1,13 @@
 # Result
 
-Phases 1 (items 8, 6, 7) and 2 (items 1–4) of 3. Phase 3 (item 5) is
-not done; this file describes the branch as phase 2 leaves it, and
-phase 3 updates it in place.
+All three phases: 1 (items 8, 6, 7), 2 (items 1–4) and 3 (item 5),
+one commit each on `fix/T025-small-fixes-from-the-october-retro`, cut
+from main at 7380db6. Tip: ee8b9d7.
 
 ## Commit
 
-One commit per phase on the task branch, neither with a footer: the
-last phase's commit takes `Closes T025`.
+One commit per phase on the task branch; the first two without a
+footer, the last with `Closes T025`.
 
 Phase 1, c73e2fc (committed by the lead):
 
@@ -57,6 +57,26 @@ called doc: paths tracked files where the working tree is checked.
 T025, phase 2 of 3 (items 1 to 4).
 ```
 
+Phase 3, ee8b9d7 (committed by the phase-3 executor; the hook passed):
+
+```text
+feat(roadmap): search every task's files for a term, and say which store
+
+task-create's duplicate search grepped gen/tasks.csv, whose multi-line
+descriptions put most matches on a line with no id, and which holds no
+plan, log or result. roady roadmap search reads every file of every
+task in all three tiers for one fixed string, case ignored, and prints
+id, status and title per task; the store it read is the first stderr
+line, also when nothing matched. task-create now searches with it.
+
+The slice schema's header named two registries neither copy declares,
+and a README beside it that is not there.
+
+T025, phase 3 of 3 (item 5).
+
+Closes T025
+```
+
 ## Summary
 
 - **Item 8.** cairn reads a relative configured path that leaves the
@@ -101,13 +121,30 @@ T025, phase 2 of 3 (items 1 to 4).
   the file's last-write day; the frontmatter wins where it speaks. The
   only warnings left are frontmatter that will not parse or is not a
   mapping, and a hyphenless name the frontmatter does not cover.
+- **Item 5.** `roady roadmap search <term>` reads every file of every
+  task, in all three tiers and below each task's top level, for one
+  fixed string with case ignored, and prints `<id>  <status>  <title>`
+  per task, by id, columns aligned as `status` aligns them; a duplicate
+  id gives a line per directory. stderr's first line is `store:
+  <resolved store>`, also on no match, which exits 0 with empty stdout
+  and a line saying no task in that store holds the term. An empty
+  term is refused, exit 1. It declares no `--roadmap` — F078's parser
+  class gives it the flag in every position — and writes nothing. It
+  answers the same from a checkout, from a worktree nested under
+  `.claude/worktrees/`, from the store itself, and with `--roadmap` in
+  no repository. `task-create` § 1 searches with it (version 2.2); no
+  skill greps `gen/tasks.csv` any more.
 - **Lead's findings.** `arch --help` says registries are declared in
   the slice schema at `architecture.slices`; the schema's `doc` field
-  says the working tree is checked (run, see the log).
+  says the working tree is checked (run, see the log). Both copies of
+  the slice schema's header now say the registries are the ones
+  declared below it, rather than naming `frontend/` and `backend/`
+  registries and a README neither copy has.
 
 Where to look first: `guard/cli.py:_toolchain` (when git is asked, and
-what a failure keeps), `configuration.py:_anchor`/`_resolve`, and
-`context/rendering.py:_section`/`_slice_lines` (the merged block).
+what a failure keeps), `configuration.py:_anchor`/`_resolve`,
+`context/rendering.py:_section`/`_slice_lines` (the merged block), and
+`roady_lib/roadmap/search.py:holding`.
 
 ## Changes
 
@@ -177,6 +214,30 @@ doc/friction/00-RULES.md: "the frontmatter is optional; the name is
     not"
 doc/toolbox.md: "context: any path form, one answer; skills path: the
     task skills are roady's"
+roady/bin/roady_lib/roadmap/search.py: "new: holding(roadmap, term) —
+    the tasks whose files hold a fixed string, case-folded, duplicates
+    included, by id; search_lines() renders them; nothing printed"
+roady/bin/roady_lib/roadmap/cli.py: "the search command and _run_search:
+    store line first on stderr, the lines, the no-match line; no
+    --roadmap of its own"
+roady/bin/roady: "usage block names roadmap search"
+roady/bin/tests/test_search.py: "new: the fixture project (an archived
+    task, case, no match, every tier by id, the store directory), temp
+    boards (description, plan, nested file, status column, alignment,
+    fixed string, empty term, T2 before T10, duplicates, --roadmap from
+    a project and from nowhere), and a git-backed main / nested
+    worktree / store test"
+roady/bin/tests/test_roadmap_option.py: "MINIMAL_ARGUMENTS names
+    ('roadmap', 'search'), so the flag is checked in every position"
+roady/doc/reference/roadmap.md: "the command table; a roadmap search
+    section; 'Run from inside the store' no longer greps the CSV;
+    structure; RoadmapError derives from RoadyError"
+roady/doc/toolbox.md: "a roadmap search row"
+roady/README.md: "the command tree names search"
+roady/skills/task-create.md: "§ 1 searches with roadmap search; 2.2"
+doc/architecture/slices/schema.yml, bin/tests/project/doc/architecture/
+    slices/schema.yml: "the header names no project's registries and no
+    README that is not there"
 ```
 
 ## Tests
@@ -187,8 +248,20 @@ cairn_suite: "uv run --python 3.11 --with pyyaml -m unittest discover
               failure, test_this_repository_declares_where_its_records_are,
               which passes from a nested worktree since phase 1; 529
               after phase 1)"
-roady_suite: "from roady/ → Ran 568, OK"
+roady_suite: "from roady/ → Ran 585, OK (568 before phase 3)"
 adr_check: "no findings"
+hook: "each phase's commit ran both suites and adr check, and passed"
+gate_phase_3:
+  search_from_project: "stdout 'F003  done  Write a note', stderr first
+                        'store: …/roady/bin/tests/project/doc/roadmap',
+                        exit 0 (baseline invalid choice, exit 2)"
+  search_from_the_fixture_store: "the same (baseline exit 2)"
+  search_no_match: "exit 0, empty stdout; stderr the store line and
+                    'no task in <store> holds …'"
+  tasks_csv_in_task_create: "0 (baseline 2)"
+mutations_phase_3: "17 applied one at a time against roady's whole
+                    suite; every one fails at least one test
+                    (40-log.md)"
 gate_phase_2:
   item_1_absolute: "app/notes 1 (baseline 0)"
   item_1_from_lib: "app/notes 1 (baseline 0)"
@@ -226,25 +299,30 @@ by_hand: "the item 7 gate payloads were fed from files through a
 
 Updated: `doc/reference/guard.md`, `context.md`, `skills.md`,
 `friction.md`, `doc/friction/00-RULES.md`, `doc/toolbox.md`,
-`README.md`, both copies of the slice schema's `doc` field, and the
-docstrings of the modules changed. Left alone: `bin/cairn`'s usage
-block (no line changed); `doc/reference/adr.md`'s "one section per
-queried path" (`adr for`, which the plan's boundaries exclude).
+`README.md`, both copies of the slice schema's `doc` field and header,
+and the docstrings of the modules changed. roady: `doc/reference/
+roadmap.md`, `doc/toolbox.md`, `README.md`, `bin/roady`'s usage block,
+and the `task-create` skill. Left alone: `bin/cairn`'s usage block (no
+line changed); `doc/reference/adr.md`'s "one section per queried path"
+(`adr for`, which the plan's boundaries exclude); `doc/reference/
+arch.md` and `arch/__init__.py`, which still name `frontend/` and
+`backend/` registries (see Follow-up).
 
 ## Steps the lead's brief took over
 
 - The status changes and `roady task review`: not run; the task is left
   `ready` in `00-meta.yml` for the lead.
 - The commit: phase 1's was made by the lead from the main checkout;
-  phase 2's by its executor on the task branch, with the brief's leave.
+  phases 2 and 3 by their executors on the task branch, with the
+  brief's leave; phase 3's carries `Closes T025`.
 - The store: this file and `40-log.md` are written, not committed.
 
 ## Follow-up
 
 - `flutter`/`dart` refused in another worktree still get a correction
   pointing at the hook's checkout's pin: row 10 limits the git call to
-  an `fvm` refusal. Reported to the lead.
-- cairn's own slice schema description (line 4) still names
-  `frontend/doc/slices/` and `backend/doc/slices/`, which this copy
-  does not declare. Reported to the lead.
-- Phase 3.
+  an `fvm` refusal, while the maintainer's widened acceptance criterion
+  asks for it. The lead has a further round on the guard planned.
+- `doc/reference/arch.md` (lines 3–4) and the `arch/__init__.py`
+  docstring still call `frontend/doc/slices/` and `backend/doc/slices/`
+  the registries; the schema header no longer does.

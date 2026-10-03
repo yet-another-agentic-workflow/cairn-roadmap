@@ -305,3 +305,141 @@ gate:
 next: "phase 3 (item 5, roady roadmap search); its commit takes
        Closes T025"
 ```
+
+## Phase 3 — item 5
+
+### Re-check of item 5 against main (F078 landed)
+
+```yaml
+parser_class: "roady_lib/cli.py:RoadyParser declares --roadmap on every
+               parser add_subparsers builds, SUPPRESS when absent. A
+               command added to roadmap/cli.py gets it in all three
+               positions with nothing declared; test_roadmap_option's
+               MINIMAL_ARGUMENTS table is what makes a new command name
+               itself, so ('roadmap', 'search') was added there"
+roadmap_cli: "no _add_roadmap_option or _roadmap_root any more; every
+              handler reads arguments.configuration.store through _load,
+              as the plan expected"
+guesses_repository: "declared by task touching, deriving and path only.
+                     search does not declare it: it reads no working
+                     tree, so with --roadmap and no repository it gets
+                     root None and still answers (tested)"
+configuration: "Configuration.store is absolute, anchored at the main
+                worktree for a store leaving the checkout, possibly
+                unnormalised ('<main>/../roadmap'); task check prints
+                store.resolve(), so search does too"
+store_line: "task check's shape, `store: <resolved store>` first on
+             stderr; search uses the same words"
+differs_from_plan: "nothing. Row 7's premise holds as written"
+```
+
+### Baseline (before the first edit)
+
+```yaml
+cairn_suite: "Ran 557, OK"
+roady_suite: "Ran 568, OK"
+adr_check: "no findings"
+search_from_project: "invalid choice: 'search', exit 2 (as the plan
+                      says)"
+search_from_store: "the same"
+tasks_csv_in_task_create: "2"
+```
+
+The gate lines ran from `$S/T025-p3-gate.sh`, before and after, with
+two lines added: the search from inside the fixture store, and a term
+nothing holds.
+
+### What a reader of the diff could not reconstruct
+
+- **An empty term is refused**, exit 1, naming why. Not in row 6: a
+  fixed-string search for "" holds in every file, and an agent passing
+  an unset variable would read the whole board as duplicates.
+- **A duplicate id gives a line per directory.** `Roadmap.duplicates`
+  is searched with `tasks`, ordered by id, then by path; either
+  directory may be the duplicate being looked for.
+- **The id and status columns are padded** as `roadmap status` pads
+  its own (two spaces between columns, `COLUMN_SEPARATOR`). Row 6's
+  `<id>  <status>  <title>` read as the columns, not as a fixed two
+  spaces; a test pins the alignment.
+- **Loader warnings are not printed.** They are `status`'s; on search
+  they would be noise around a one-question answer. The reference page
+  says so.
+- **Undecodable bytes are replaced, not refused**, so an attachment in
+  a task directory does not fail the search.
+- **The store directory and the nested worktree** are proved by one
+  git-backed test (`EveryCheckoutTest`, built on test_worktrees'
+  `WorktreeFixture`): a sibling store `../roadmap`, searched from the
+  main checkout, a worktree under `.claude/worktrees/`, and the store
+  itself, each printing the same line and `store: <the sibling>`. The
+  sibling store needs its own `.cairn/roady.yml` to be a place a
+  command runs.
+- **The reference's "Run from inside the store" example** grepped
+  `gen/tasks.csv`; it now shows the CSV and points at `search`. Its old
+  claim that the grep "exits reporting success" from a checkout was not
+  repeated: grep on a missing file exits 2.
+- **Small finding fixed:** `roady/doc/reference/roadmap.md` said
+  `RoadmapError` derives from `CairnError`; it derives from
+  `RoadyError`.
+- **The lead's fold-in:** both copies of the slice schema's header
+  named `frontend/doc/slices/` and `backend/doc/slices/` and a
+  `doc/architecture/slices/README.md` beside the file. Neither copy has
+  that README, cairn's declares no registry and the fixture's declares
+  `app`. The header now says the registries are the ones declared
+  below, and that the page explaining them is the project's to write.
+- **Found, not fixed:** `doc/reference/arch.md` (lines 3–4) and
+  `bin/cairn_lib/arch/__init__.py` (docstring, lines 3–4) still name
+  `frontend/doc/slices/` and `backend/doc/slices/` as the registries.
+  Outside the brief's prose-only fold-in.
+
+### Mutations
+
+Each applied alone against roady's whole suite (585) by
+`$S/T025-p3-mutate.py`, which restores the file; every one failed at
+least one test.
+
+```yaml
+S1  term not case-folded:                 4 fail
+S2  file text not case-folded:            7 fail
+S3  a regular expression, not a string:   1 fail (a.b vs axb)
+S4  only 00-meta.yml and 10-description:  2 fail (plan, nested file)
+S5  no file below the task's top level:   2 fail (nested file)
+S6  done/cancelled tasks dropped:         7 fail
+S7  duplicates not searched:              1 fail
+S8  ordered by path, not id:              4 fail
+S9  ordered by plain id (T10 before T2):  1 fail
+S10 status column not padded:             2 fail
+S11 empty term allowed:                   1 fail
+C1  store line only when something matched: 1 fail, 5 error
+C2  store printed unresolved:             2 fail (nested worktree's
+                                          '<main>/../roadmap')
+C3  no-match line missing:                1 fail
+C4  no match exits 2:                     1 fail
+C5  store line on stdout:                 16 fail, 2 error
+C6  search declares its own --roadmap:    210 error (argparse conflict
+                                          with the class's option)
+```
+
+### Phase 3 checkpoint
+
+```yaml
+done: [8, 6, 7, 1, 2, 3, 4, 5]
+branch: fix/T025-small-fixes-from-the-october-retro
+tip: "ee8b9d7, phase 3's commit on bc8e7f7, footer Closes T025 (the
+      hook ran both suites and adr check, and passed)"
+state: "all three phases committed on the task branch; the store not
+        committed (the lead's)"
+gate:
+  cairn_suite: "Ran 557, OK (baseline 557)"
+  roady_suite: "Ran 585, OK (baseline 568)"
+  adr_check: "no findings"
+  search_from_project: "stdout 'F003  done  Write a note', stderr
+                        'store: …/roady/bin/tests/project/doc/roadmap',
+                        exit 0 (baseline invalid choice, exit 2)"
+  search_from_store: "the same answer (baseline exit 2)"
+  search_no_match: "exit 0, empty stdout, stderr the store line and
+                    'no task in <store> holds …'"
+  tasks_csv_in_task_create: "0 (baseline 2)"
+  real_store_from_this_nested_worktree: "store: {cairn}
+                                         roadmap; seven tasks for
+                                         'tasks.csv', T025 among them"
+```
