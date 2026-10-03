@@ -1,0 +1,17 @@
+id: F081
+title: "Run a plan's gate lines before anyone builds on them"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-03
+ai_confidence:
+ai_confidence_reason:
