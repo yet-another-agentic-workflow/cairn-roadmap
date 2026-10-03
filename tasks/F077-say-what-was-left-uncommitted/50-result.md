@@ -2,8 +2,9 @@
 
 ## Commit
 
-On `feat/F077-say-what-was-left-uncommitted`, tip **09f92ef**, one
-commit, made by the executor under the lead's brief:
+On `feat/F077-say-what-was-left-uncommitted`, tip **8c01c1c**, three
+commits, all made by the executor under the lead's brief. The first,
+09f92ef:
 
 ```text
 feat(roadmap): say what each store write carried, and what it left
@@ -19,6 +20,36 @@ leaves its deletion behind.
 Closes F077
 ```
 
+The second, 78c69d4, rework round 1 (no footer; 40-log.md has it):
+
+```text
+fix(roadmap): say what place left of the task, and run what organize prints
+
+F077's rework. place read what it left over the files it wrote alone,
+so it said "left nothing" over a filled description or a hand edit to
+00-meta.yml; it now reads the task's directory and names the next
+transition. organize printed both sides of a move for a task no commit
+ever held, a line git refused; it names the sides git shows. A carried
+deletion read as a file the commit holds; it is marked. place --milestone
+none on an unplaced task crashed; it is a no-op. The nested-store and
+untracked-directory readings get the tests that hold them, and the
+docs stop naming tasks that have landed.
+```
+
+The third, 8c01c1c, rework round 2 (no footer):
+
+```text
+fix(roadmap): stop calling files unchanged while git shows them left
+
+F077's rework, round 2. A write that committed nothing printed "its
+files are unchanged" without reading git, so a no-op place beside an
+edit to the task's 00-meta.yml, or to the list it would have written,
+claimed both halves falsely. The left half is now read on a no-op too;
+with something left the sentence drops the claim and the left lines
+follow. A transition commits the whole directory, so it never left
+anything to name; its tests pin that.
+```
+
 ## Summary
 
 Every command that writes the store now prints, under its commit line,
@@ -31,11 +62,15 @@ git after the write, never predicted:
   left nothing
 ```
 
+A carried name the commit deleted reads `gone.md (deleted)`; both sides
+of a move are one name and not a deletion. `left` covers the paths
+written and the task's directory in every tier, so `place`, which
+commits less than the directory, names a filled description it left.
 A left file names what commits it — the task's next transition by its
 status (backlog → `ready`, ready/blocked → `start`, in-progress →
 `review`, review → `accept`) — or, for a finished task or a file outside
 the task's directory, "no roady command commits it" and the pathspec
-commit that would. `task new` adds which command commits each file once
+commit that would, naming only the sides git knows. `task new` adds which command commits each file once
 filled (the metadata `task place`, the description `task ready <ID>`);
 `accept --dry-run`, both paths, prints `would carry …`; `organize`, which
 still commits nothing, prints one `left` line per move with its next
@@ -45,7 +80,8 @@ transition.
 text it changes — the list it leaves, the list it joins, the task's
 `00-meta.yml` when the milestone changes — in one pathspec commit as the
 store's identity, `chore(roadmap): place <ID>` with the title. A
-placement that changes no file commits nothing and says so, exit 0.
+placement that changes no file commits nothing and says so, exit 0 —
+`--milestone none` for a task in no milestone included.
 
 A transition's commit now names the task's directory in **every tier**
 (#8), so a move `organize` staged rides the next transition both sides;
@@ -53,8 +89,8 @@ before, a transition that did not move the task left the deletion staged
 and the store's HEAD holding the task in two tiers.
 
 Where to look: `task/carried.py` (the classification), `cli.py`'s
-`_account`, `report_committed`, `report_left`, `_run_place` and its
-helpers, `Transition.paths`.
+`_account`, `_read_account`, `report_committed`, `report_left`,
+`_run_place` and its helpers, `Transition.paths`.
 
 ## Changes
 
@@ -63,8 +99,9 @@ roady/bin/roady_lib/task/carried.py (new):
   account(), carried_names(), left_behind(), left_by_a_move(),
   would_carry(); pure — reads, writes, stages and commits nothing
 roady/bin/roady_lib/repository.py:
-  readers committed_files(), uncommitted_files(), files_under(), through
-  _git_output so the hook-variable handling applies; module docstring
+  readers committed_files(), committed_deletions(), uncommitted_files(),
+  files_under(), through _git_output so the hook-variable handling
+  applies; module docstring
 roady/bin/roady_lib/task/transition.py:
   NEXT_TRANSITION and next_command() (#6), TIERS, tier_directories(),
   Transition.paths across every tier (#8), titled_message(); docstrings
@@ -75,7 +112,11 @@ roady/bin/roady_lib/task/cli.py:
   add_group's and place's descriptions
 roady/bin/roady_lib/task/accept.py:
   _transition_of renamed as_transition (cli reads the commit back by it)
-roady/bin/tests/test_store_report.py (new): 31 tests, below
+roady/bin/tests/test_store_report.py (new): 41 tests, below
+roady/README.md: repository.py's writes, "an amend" -> "a pathspec
+  commit" (rework)
+roady/CLAUDE.md, the reference: the hook-variable paragraphs keep the
+  reasoning and drop the F077/F080 references (rework)
 roady/doc/reference/task.md:
   intro's list of writers; task new example and "What it does not do";
   task organize (left lines, the move rides the next transition); task
@@ -140,6 +181,21 @@ against git:
     the "what is left to do" block on stderr
   - accept of work main holds: the same two halves; its dry run's would
     carry equals the real run's carried
+rework round 1:
+  - pure: a move's pathspec names only the sides git shows; a name
+    every side of which was deleted says so, a moved one does not
+  - ready over a deleted and a renamed file: "gone.md (deleted)",
+    "new.md", "old.md (deleted)", each once
+  - organize of a never-committed cancelled task: the printed commit
+    line runs, exit 0, the store clean
+  - place over a filled description: the left line names roady task
+    ready T005; the reorder test asserts its left line (start T001)
+  - place --milestone none of an unplaced task: nothing to commit,
+    exit 0, HEAD and status unchanged
+  - accept --dry-run with an untracked art/x.txt, and with a deleted
+    plan: would carry equals the real run's carried
+  - nested store (doc/roadmap): a transition's carried names; accept
+    --sha --dry-run equals the real run
 ```
 
 Mutations behind the load-bearing tests, each failing the test it
@@ -151,17 +207,23 @@ missing from carried; M4 `would_carry` without the move's files → both
 dry-run tests; M5 no de-duplication → 7 failures; M6 table entry →
 table test; M7 organize without left lines → organize test; M8 an
 account line on a stopped landing → that test; M9 place never commits →
-4 place tests.
+4 place tests. Rework round 1's ten (M1a–M9 in 40-log.md: place's left
+half emptied or read over the written paths only, `--relative`,
+`removeprefix`, `--untracked-files=all`, the move pathspec, the deleted
+mark, the dry run's missing files, `max()`'s default, any-side deletion)
+each fail at least one test.
 
 Checked by reading the skill against the command, not by a test:
 task-create's steps in order — § 3 `new` (skeleton committed), fields
 and description filled, § 4 and § 5, § 6 `place` (field and order
-committed) — leave only `10-description.md` modified in the store.
+committed) — leave only `10-description.md` modified in the store, and
+since rework round 1 `place`'s `left` line says so.
 
 Done gate:
 
 ```yaml
-roady suite:  Ran 680 tests, OK (baseline 649)
+roady suite:  Ran 692 tests, OK (baseline 649; 680 after 09f92ef,
+              690 after 78c69d4)
 cairn suite:  Ran 645 tests, OK (baseline 645)
 "git diff --name-only BASE -- ':!roady'":           nothing
 forbidden writers (placement, tiers, new, landing, roady_lib/cli.py,
@@ -173,15 +235,15 @@ reference 'chore(roadmap): place':                  1 (was 0)
 reference 'stages nothing':                         nothing (was 454)
 reference 'left nothing':                           7 (was 0)
 roady/CLAUDE.md 'carried':                          2 (was 0)
-task-create 'roady task ready':                     3 (was 0)
+task-create 'roady task ready':                     4 (was 0; 3 at 09f92ef)
 bin/cairn adr check:                                no findings
 roady task check (worktree):                        no findings
 ```
 
 ## Documentation
 
-Updated: the reference, WORKFLOW.md, roady/CLAUDE.md and the task-create
-skill, as listed above. Left alone on purpose: `doc/toolbox.md` (T025's;
+Updated: the reference, WORKFLOW.md, roady/CLAUDE.md, roady/README.md
+and the task-create skill, as listed above. Left alone on purpose: `doc/toolbox.md` (T025's;
 nothing there is made false — its organize entry says the move "lands in
 one commit", which the next transition now makes true both sides); the
 `## Tests` sections (T026's); `task-update` and `task-split`, which call
@@ -193,8 +255,9 @@ one commit", which the next transition now makes true both sides); the
   lead handles the board.
 - The store commit of this directory: not made; the lead commits the
   store.
-- The worked repository's commit: made by the executor on the task
-  branch (09f92ef), as the brief permits, through the tracked hook.
+- The worked repository's commits: made by the executor on the task
+  branch (09f92ef, and 78c69d4 for rework round 1), as the brief
+  permits, through the tracked hook.
 
 ## For the lead: store rule sentences this makes true or false
 
@@ -223,21 +286,22 @@ instructions.md, "Updating Metadata", the place bullet: "which writes
   the field and the milestone's tasks: order together" — true; now also
   commits them.
 new sentence wanted, beside the committers list: every writer prints
-  what its commit carried and what it left uncommitted, and what
+  what its commit carried (a deletion named as one) and what it left
+  uncommitted of the task's directory and the files it wrote, and what
   commits each left file.
 00-RULES.md, "cairn is read-only over the roadmap entirely": true; keep.
 ```
 
 ## Follow-up
 
-- `roady/CLAUDE.md` ("A hook's git environment is not the store's") and
-  the reference ("A repository git finds only through its variables is
-  not supported") justify keeping the hook variables dropped by
-  `transition.py` and `landing.py` "belonging to F077 and F080". Both
-  have now landed, so the clause is stale and the "kept so on purpose"
-  it supports may be worth revisiting. F078's text; not edited.
-- `roady/README.md` lists `repository.py`'s writes as "a rename, a
-  staged file, an amend"; nothing amends any more. Older than this task.
+- The hook variables are still dropped from every call but the scan's.
+  Narrowing that to the store's calls (a flag through `transition.py`
+  and `landing.py`) is now possible and was not done; roady/CLAUDE.md
+  and the reference say so (rework round 1 dropped their F077/F080
+  references).
+- (Closed in rework round 2, 8c01c1c: a no-op that leaves something
+  under the task's directory, or in a list it would have written, no
+  longer says "its files are unchanged"; it prints the left lines.)
 - A re-placement by `task-update` into another milestone commits the
   task's `00-meta.yml` with any uncommitted preparation edits in it (the
   plan's Risk); the `carried` line names the file, not the lines.

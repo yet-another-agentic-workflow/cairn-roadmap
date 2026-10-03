@@ -135,3 +135,154 @@ gate:         every line as expected — see 50-result.md
 hook:         the commit ran the tracked pre-commit: both suites OK,
               task check no findings
 ```
+
+## Rework round 1 (under the lead)
+
+The review's six findings, one commit on top of 09f92ef: **78c69d4**,
+`fix(roadmap): …`, no footer (09f92ef carries `Closes F077`).
+
+Baseline before the first edit: roady 680 OK, cairn 645 OK.
+
+### What was wrong, and what changed
+
+```yaml
+1 place's left half:
+  was:   _placement_account read uncommitted_files over the files place
+         wrote, so a filled 10-description.md, or a hand-written
+         milestone in 00-meta.yml (task-split), printed "left nothing"
+         while git showed " M"
+  now:   cli._read_account, shared by transitions and place, reads
+         uncommitted_files over (*paths, *directories); place names
+         roady task ready <ID> (or the next transition by status)
+2 guards that survived mutation:
+  nested store: NestedStoreTest (store at doc/roadmap in the worked
+         repository) — a transition, and accept --sha --dry-run vs the
+         real run
+  untracked subdirectory: accept --dry-run with an untracked art/x.txt,
+         would carry == carried
+3 organize's fallback line:
+  was:   both sides always; for a task no commit held, git refused the
+         source ("pathspec ... did not match")
+  now:   carried.left_by_a_move names the sides git status shows
+         anything under (commit_paths' rule); the test runs the
+         printed line
+4 deletions:
+  was:   "gone.md" for a file the commit deleted
+  now:   "gone.md (deleted)" where every side of a name was deleted, so
+         a move is not; a rename in the directory reads as --no-renames
+         gives it (old deleted, new carried). New reader
+         repository.committed_deletions (diff-tree --diff-filter=D);
+         would_carry marks a file not on disk the same way, so a dry
+         run still names what the real run carries
+5 place <unplaced> --milestone none:
+  was:   ValueError from max() over no writes in report_placement
+  now:   max(..., default=0): "T005: none", then "nothing to commit;
+         T005 is already placed there ...", exit 0
+6 docs: roady/CLAUDE.md and the reference's hook-variable paragraphs
+  keep the reasoning (one rule, -C alone, no caller can get it wrong),
+  drop the F077/F080 references, and say narrowing is a change of its
+  own; README's "an amend" is "a pathspec commit"
+```
+
+Reference: the carried/left definitions (task directory, the deleted
+mark), place's left line, the no-op for `--milestone none`, organize's
+narrowed pathspec. task-create § 6: the end of the skill is one `left`
+line, the description, naming `roady task ready <ID>`; any other is a
+field place did not commit. Skill version left at 2.3: the same
+unlanded change.
+
+### Mutations, each alone, test_store_report.py run, reverted
+
+```yaml
+M1a place's account with left emptied:        2 fail — reorder, filled
+                                               description
+M1b left read over the written paths only:    the same 2
+M2 diff-tree without --relative:              2 fail — both nested tests
+M3 uncommitted_files without removeprefix:    1 fail — nested dry run
+M4 status without --untracked-files=all:      1 fail — untracked art/
+M5 move pathspec back to both sides:          2 fail — pure, and the
+                                               printed line run
+M6 no deleted mark:                           3 fail
+M7 would_carry ignores what is not on disk:   1 fail — deletion dry run
+M8 max() without default:                     1 error — the no-op test
+M9 deleted when any side is (moves marked):   10 fail
+```
+
+The script restored each file in a finally; the ten original strings
+were counted back (10) before the final run.
+
+### Validation
+
+```yaml
+roady suite:  Ran 690 tests, OK (680 + 10)
+cairn suite:  Ran 645 tests, OK
+bin/cairn adr check:    no findings
+roady task check:       no findings
+hook:         ran on 78c69d4: both suites OK, task check no findings
+```
+
+Seen and left, not in the brief: a no-op `place` prints "nothing to
+commit; … its files are unchanged" even where the task's `00-meta.yml`
+is ` M` (a reorder to where the task already is, after a preparer's
+edit) — the sentence stands in for both halves, and its left half is
+then not true. Fixed in round 2.
+
+## Rework round 2 (under the lead)
+
+One item: that sentence. Third commit, **8c01c1c**, `fix(roadmap): stop
+calling files unchanged while git shows them left`, no footer.
+
+```yaml
+was:  report_commit and report_placement_commit printed "nothing to
+      commit; <ID> is already <...> and its files are unchanged" with
+      no reading of git; _account and _placement_account returned None
+      on a no-op
+now:  _read_account takes written=None: nothing carried, the left half
+      read over the paths and the task's directory as after a commit.
+      report_nothing_committed, shared by both callers: nothing left ->
+      today's sentence; something left -> "nothing to commit; <ID> is
+      already <...>" and the left lines
+place: the account is read over every file the placement planned to
+      write (the commit holds only the changed ones, so carried is the
+      same), so a no-op beside a hand edit to the list names the list,
+      with its pathspec commit
+callers:
+  transitions (ready/start/review with nothing to commit, start on an
+      in-progress task), merged accept: report_commit. A transition's
+      commit names the task's directory in every tier, which is what
+      the left reading covers, so it can never have something left and
+      nothing committed; with a " M" file each commits it instead
+  place no-op: report_placement_commit — the shape that occurs
+  landing accept: always commits (the status changes); a stopped
+      landing prints no account, as before
+```
+
+Tests (43 in test_store_report.py, +2): ready/start/review on a task
+already in that status with a ` M` description — no "nothing to
+commit", carried `10-description.md`, left nothing, store clean; place
+no-op beside a ` M` `00-meta.yml` — the last two lines are the sentence
+without "unchanged" and `left …: roady task start T001 commits it`, HEAD
+unchanged. Changed: the no-op over a hand-edited list now asserts no
+pre-write `git -C` line and the list's left line with its commit; the
+nothing-to-commit test asserts the whole sentence.
+
+Mutations (the round-1 script, extended; all thirteen re-run):
+
+```yaml
+R2a no-op's left half not read (uncommitted -> ()):  2 fail — both
+                                                      place no-op tests
+R2b nothing-committed always claims unchanged:       the same 2
+R2c place reads left over changed paths only:        1 fail — the list
+                                                      no-op
+M1a-M9 (round 1):                                    each still fails
+```
+
+Reference: "Always printed" says when the sentence holds both halves,
+with the shape that does not, and why a transition never prints it;
+place's no-op paragraph points to it.
+
+```yaml
+roady suite:  Ran 692 tests, OK
+cairn suite:  Ran 645 tests, OK
+hook:         ran on 8c01c1c: both suites OK, task check no findings
+```
