@@ -29,6 +29,17 @@ this task's, unless the same change answers them.
 
 The maintainer named this fundamental for keepclone, whose core is Rust.
 
+Decided (maintainer, 2026-10-03): a crate maps to a slice by ownership,
+not by a new key. A path or workspace dependency in a `Cargo.toml` under
+a source root resolves to the depended-on crate's root file (`src/lib.rs`,
+or its `[lib] path`); the slice owning that file is the edge's target,
+and the crossing is written at the manifest's line. keepclone's ten vias
+already name exactly those files, so its registry needs no edit.
+
+Decided (maintainer, 2026-10-03): the manifest is read with Python 3.11's
+`tomllib` — no hand-written reader, no `tomli`. T026 provides the 3.11
+floor and lands first.
+
 # Goal
 
 A Rust slice's edges are read from what the crate actually depends on,
@@ -38,12 +49,16 @@ an edge the registry lacks is a finding.
 # Acceptance Criteria
 
 - `cairn arch check` on keepclone at main prints no `unused` notice for
-  an edge its crate's `Cargo.toml` uses.
-- A Cargo dependency on a crate whose slice is not in `may_depend_on` is
-  reported as an undeclared edge.
+  an edge its crate's `Cargo.toml` uses; at 512afc10 that is
+  `no findings`, exit 0.
+- A normal, build or target-specific Cargo dependency on a crate whose
+  slice is not in `may_depend_on` is an `imports` error at
+  `<manifest>:<line>`, and the check exits 2.
 - A `may_depend_on` edge with no matching Cargo dependency is still
-  reported as unused.
-- The slice schema says where a Rust edge is read from.
+  reported as unused, as a notice.
+- A dev-dependency is not read, for the reason test roots are exempt.
+- The slice schema says where a Rust edge is read from, and that a Rust
+  `via` names the crate root or a glob covering it.
 
 # Evidence
 
