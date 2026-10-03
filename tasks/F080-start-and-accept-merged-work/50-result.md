@@ -3,7 +3,11 @@
 ## Commit
 
 Committed on `feat/F080-start-and-accept-merged-work`, cut from `main`
-at b8db7a2. Two commits; the tip is the rework's:
+at b8db7a2. Three commits: the task's (85359fc), the rework's
+(18274ff, below), and the lead's `8315608` on top, which is the tip: it
+says `<hash>` where a refusal points at `--sha` and pins a backlog
+status in the working set to the refusal naming `task ready`. The
+rework's:
 
 ```text
 18274ffd4b49b6bc4526a22a19243418dfc05a99

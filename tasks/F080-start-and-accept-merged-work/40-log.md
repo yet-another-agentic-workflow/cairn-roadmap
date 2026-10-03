@@ -196,3 +196,8 @@ git diff --name-only b8db7a2 -- landing.py cli.py configuration.py test_task.py
                                                                nothing
 roady task start --help                                        exit 0
 ```
+
+Lead, before the accept: `8315608` on `18274ff` says `<hash>` where a
+refusal points at `--sha`, and pins a backlog status in the working set
+to the refusal naming `task ready` (the re-check's two notes; mutation
+killed). Tip: `8315608`.
