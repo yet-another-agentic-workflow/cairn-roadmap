@@ -2,7 +2,29 @@
 
 All three phases: 1 (items 8, 6, 7), 2 (items 1–4) and 3 (item 5),
 one commit each on `fix/T025-small-fixes-from-the-october-retro`, cut
-from main at 7380db6. Tip: ee8b9d7.
+from main at 7380db6, then the review rounds on top. Tip: `b8db7a2`.
+
+## Review rounds (under the lead)
+
+Each phase had a fresh review; the findings were reworked on three
+branches from ee8b9d7 and brought onto the task branch by the lead:
+guard rounds 1–3 (51d02a4, f2b88b6, ef4e08a: the pattern rule judged
+against Claude Code's wrapper, a time bound, foreign syntax refused,
+getopt prefixes, POSIX double-quote escapes, and the maintainer's
+widening of item 6 — a bare flutter/dart corrected into the calling
+worktree's pin), context rounds 1–4 (7e2b828, 052d035, 07a6d59,
+aa7f913: the maintainer's rule that a relative path is read from here
+with the root as fallback, decided by how much of the path exists under
+each, with a note on a tie), the search rework (882ff86), the lead's
+doc fix (505285b), and a final round after a review of the combined
+tree (b8db7a2). Every round's log is in 40-log.md. Combined tree:
+cairn 645 OK, roady 599 OK, adr check no findings.
+
+Left, cosmetic, from the last review: a correction ending in an escaped
+`\)` loses the `)` (`command.py:112`); the UNCOMPILED reason's examples
+do not fit a lone `)`; `pgrep -f -- -0` gets no correction against the
+stand-in timestamp; an absolute path through an in-repo link keeps the
+link's spelling while a relative one answers the root's.
 
 ## Commit
 

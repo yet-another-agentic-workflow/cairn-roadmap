@@ -956,3 +956,60 @@ mutations: "8, every one killed ($S/T025-gr3-mutations.txt): ^ rule off;
             anchor ending it; a closed group keeping it (killed after a
             test for `(.|)^b` and `a$(|.)` was added)"
 ```
+
+## Final round
+
+The final review's four points, under the lead, on the task branch
+after 505285b. Scratch files `$S/T025-z-*`.
+
+```yaml
+commit: "b8db7a2, fix(guard): refuse pkill -f ')' and 'x{', and outside
+         a repository too (the hook ran both suites and adr check)"
+suites: {cairn: "638 -> Ran 645, OK", roady: "Ran 599, OK", adr_check:
+         "no findings"}
+fixed:
+  root_outside: "discover_root runs inside the toolchain rule's own
+                 catch (cli._first_refusal). Hook process in /tmp:
+                 `pkill -f cargo` and `pkill -f ')'` refused, `fvm
+                 flutter test` silent; discover_root raising keeps the
+                 pkill refusal ($S/T025-z-isolate.txt). guard.md: silent
+                 for the toolchain rule only"
+  quoted_paren: "Segment._is_bare compares the word's source span: only
+                 a bare ( or ) opens, closes, is dropped from the
+                 operands or stands in front. `pkill -f ')'`, `\")\"`,
+                 `\\)` read `)` as the pattern (UNCOMPILED: re rejects
+                 it, glibc takes it). Not in the brief: _is_prefix too,
+                 so `')' cd frontend; fvm flutter test` is refused at the
+                 root — bash runs a command named `)`, no cd (found by
+                 the differential below); guard.md says so"
+  stray_brace: "_glibc_rejects_a_brace (was _past_repeat_limit): a { outside
+                a bracket expression that is no _BOUND, or one past
+                32767, is UNCOMPILED. The UNCOMPILED reason names it.
+                `cargo{?` is now UNCOMPILED (its test renamed: not lazy,
+                not foreign)"
+  link_tie: "a tie whose reach is one place (samefile) answers the
+             root's reading; `test/notes/note_test.dart` from lib/ with
+             lib/test -> ../test is that path, app/notes, no note (in a
+             temporary git copy of the fixture). Two PlaceTest cases
+             that pinned the link's spelling now pin the root's;
+             context.md has the row"
+oracle: "glibc oracle on 50 brace forms ($S/T025-z-brace.txt): every one
+         glibc rejects is UNCOMPILED; x{,} x{,1} x{01} x{0} [{] \\{
+         still MATCHES"
+fuzz: "reviewer's fuzz, seeds 5/6/7 x 3000 ($S/T025-z-fuzz.txt): `)`
+       false negatives 12/16/10 -> 0; MATCHES-but-glibc-rejects
+       90/90/74 -> 0; CORRECTION-REJECTED 59/71/54 -> 0; no crash, no
+       warning; slowest 4.2 ms. Left: `-0`, `-3` after `--` (one each
+       on seeds 6, 7), read as pkill's signal — not in the brief"
+differential: "20000 random commands, HEAD vs new, both rules
+               ($S/T025-z-differ.txt): 1211 differ, every one holding a
+               quoted or escaped parenthesis or an `x{`; the 632 the
+               toolchain rule refused and now passes all have a quoted
+               or escaped parenthesis as the program ($S/T025-z-passnow.txt)"
+mutations: "12, every one killed ($S/T025-z-mutations.txt): root found
+            outside the catch; operands, opens, closes, in-front each by
+            text; _is_bare by text; stray brace compiled; repeat limit
+            dropped; brace check never asked; link tie answered from
+            here; samefile on the whole path (errors on a new file);
+            link tie noted"
+```
