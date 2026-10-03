@@ -2,8 +2,10 @@
 
 ## Commit
 
-On `feat/F077-say-what-was-left-uncommitted`, tip **8c01c1c**, three
-commits, all made by the executor under the lead's brief. The first,
+On `feat/F077-say-what-was-left-uncommitted`, tip **a4dab98**, four
+commits: three made by the executor under the lead's brief, and the
+lead's `a4dab98` on top, which makes `task new`'s 00-meta.yml line say
+`place` commits it only when it changes the milestone. The first,
 09f92ef:
 
 ```text

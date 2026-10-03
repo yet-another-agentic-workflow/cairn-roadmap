@@ -286,3 +286,8 @@ roady suite:  Ran 692 tests, OK
 cairn suite:  Ran 645 tests, OK
 hook:         ran on 8c01c1c: both suites OK, task check no findings
 ```
+
+Lead, before the accept: `a4dab98` on `8c01c1c` makes `task new`'s
+00-meta.yml line say `place` commits it only when it changes the
+milestone, `task ready` otherwise (the re-check's nit; its test pins
+the line). Tip: `a4dab98`.
