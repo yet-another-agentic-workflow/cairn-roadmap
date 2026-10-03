@@ -96,9 +96,16 @@ Each of the frictions above stops happening.
   is optional.
 - `roady roadmap search <term>` prints the id and title of each task
   whose files hold the term, and the store it searched.
-- `cairn guard bash` lets `fvm` run in a pin of any worktree of the
-  repository the hook belongs to, and refuses `pkill -f` and `pgrep -f`
-  with a pattern that matches the call's own command line.
+- Every answer of `cairn guard bash` about the toolchain — letting a
+  call run or suggesting a correction — uses the pins of the checkout
+  the command runs in, for any worktree of the repository the hook
+  belongs to: `fvm` runs in that worktree's pin, and a refused bare
+  `flutter` or `dart` there is corrected into that worktree's pin, not
+  the hook's checkout. (Widened by the maintainer, 2026-10-03: the first
+  wording named only `fvm`, which left the correction of a bare call
+  pointing into another checkout.)
+- `cairn guard bash` refuses `pkill -f` and `pgrep -f` with a pattern
+  that matches the call's own command line.
 - From a worktree under `<repo>/.claude/worktrees/<name>/`,
   `cairn friction store` prints the same store as the main checkout,
   and the store `cairn context` hands roady is the main checkout's. A
