@@ -90,3 +90,109 @@ the claim that an option-shaped revision is refused, not an error.
   `transition.py` nor `landing.py`; both added with `merged.py`.
 - `roady/CLAUDE.md` "Writing to a store" omitted `task ready` and `task
   review` from the writers; added with `task start`.
+
+## Rework round 1
+
+Under the lead again; one commit on the branch, `18274ff`, on top of
+`85359fc`. The lead decided the first finding (veto #10 narrowed for
+`start`); the rest are the review's.
+
+### Reproduced first (85359fc, scratch repositories)
+
+```text
+backlog hand-set in-progress, unread plan beside it; start  exit 0, plan committed
+ready task left in backlog/; start                          exit 0, moved out
+done hand-set in-progress in archive/; start                exit 0, out of archive
+--sha work@HEAD / @main / @v1 / @HEAD~1 / @side~1           exit 0, recorded as typed
+--sha work@<annotated tag's own hash>                        exit 0
+--sha work@<6 hex>                                           exit 0
+--sha work@HEAD@{1}                                          "no --sha names a commit of work"
+--sha work@<merge commit>, footer on the merged commit       footer warning
+squashed, accepted from the task branch                      behind-main refusal, no --sha hint
+```
+
+### What changed
+
+- `start_refusals` reads `tier_of(task)` beside the status: a directory
+  in `backlog/` or status `backlog` gets the backlog refusal naming
+  `roady task ready <ID>`; one in `archive/`, or a status not in
+  `STARTS_FROM`, the finished refusal. Every status `start` takes maps
+  to the working set, so `start` now never moves a directory at all.
+  `perform` is unchanged: `ready` and `review` still move an
+  out-of-tier directory (veto #10), and `ready` is the D018 repair.
+- `STARTS_FROM` names `BLOCKED_STATUS`, a new constant beside the
+  others in `transition.py`.
+- `merged.NamedCommit` carries the `revision` and `brought_in`;
+  `named_by_hash` is the rule: a hex revision of at least
+  `ABBREVIATED_HASH` (7) characters that the resolved commit's hash
+  begins with, case-insensitive. Judged in `refusals`, so pure.
+- `repository.commits_brought_in(root, commit)`: `git log <commit>
+  ^<first parent>`, or the commit alone for a root. `plan` runs the
+  footer check over every entry's `brought_in`.
+- `split_entry` splits at the last `@` not followed by `{`.
+- accept.py: a second detail line on the behind-main refusal.
+
+### Decisions taken inside the brief
+
+- **Split rule.** The brief says "the first `@` followed by something
+  that is not `{`"; that splits `my@repo@<hash>` as `my` +
+  `repo@<hash>`, which breaks the repository names with `@` the brief
+  also says to keep. Took the **last** `@` not followed by `{`: the
+  same answer for `work@HEAD@{1}` (`work` + `HEAD@{1}`, refused for its
+  revision) and `my@repo@<hash>` still reads.
+- `read` still asks git about every revision of this repository, hash
+  or not; the hash rule is judged afterwards over data. Skipping git
+  for a non-hex revision would be a guard no test could tell from its
+  absence (the dead end of round 0).
+- A second reader in `repository.py` (`commits_brought_in`), where the
+  plan said at most one: the merge's range needs the first parent,
+  which `commit_named` does not read.
+- The "no --sha names this repository" detail now says `<hash>`, not
+  `<commit>`. The landing path's two detail lines keep `<commit>`: the
+  landing path does not verify `--sha`.
+
+### Tests
+
+Flipped: `test_a_ready_task_left_in_the_backlog_is_refused_and_not_moved`,
+`test_a_hand_set_status_left_in_the_backlog_is_sent_to_ready` (with an
+untracked plan that has to stay untracked),
+`test_after_ready_then_start_the_hook_check_has_nothing_to_say` (`ready`
+then `start`, per status left in the backlog). New: the backlog and
+archive tiers over every status `start` takes (pure, subtests), a done
+task hand-set back in the archive (command), the `@{` split, moving
+revisions (pure and command), a hex name the commit does not begin, a
+hash in upper case, a tree's hash, a merge commit's brought-in footer,
+a branch with work ahead landing with `--sha` beside it (veto #4), the
+behind-main detail, and the merged path's `committed <hash>` line.
+
+### Mutations (each against the whole roady suite)
+
+| # | Mutation | Caught by |
+| - | -------- | --------- |
+| M1a | start ignores the backlog tier | 6: pure backlog-tier subtests (4), ready left in backlog, hand-set in backlog |
+| M1b | start ignores the archive tier | 5: pure archive-tier subtests (4), done hand-set back in archive |
+| M2a | no hex-shape check | the 6-hex subtest (the prefix check catches the names) |
+| M2b | no prefix check | a hex name the commit does not begin |
+| M2c | prefix compared case-sensitively | a hash in upper case |
+| M3a | footer read from the named commit only | the merge commit's brought-in footer |
+| M3b | `commits_brought_in` returns the commit alone | the same |
+| M4 | behind-main detail removed | its pure test |
+| M5 | `report_commit` removed from `_run_accept_merged` | the records-the-named-commit test |
+| M6 | `^{commit}` peel removed | the tree test; the `-n` subtest |
+| M7 | split ignores `@{` | the `@{` split test; the `HEAD@{0}` command subtest |
+| M8 | `--sha` always takes the merged path | veto #4's test; `test_naming_the_commits_replaces_the_default_entirely` |
+
+All twelve caught.
+
+### Gate
+
+```text
+roady suite (uv, 3.11):   Ran 648 tests  OK   (round 0: 636)
+cairn suite (uv, 3.11):   Ran 645 tests  OK
+bin/cairn adr check:      no findings
+pre-commit hook:          passed (both suites, adr check)
+git diff --name-only b8db7a2 -- ':!roady'                      nothing
+git diff --name-only b8db7a2 -- landing.py cli.py configuration.py test_task.py
+                                                               nothing
+roady task start --help                                        exit 0
+```
