@@ -47,6 +47,25 @@ What runs a tool today, and has to keep working:
 The machine has Python 3.11 installed through uv, and PyYAML for 3.11
 in uv's cache.
 
+What preparation found running the launcher shape on scratch copies
+(2026-10-03, uv 0.12.9):
+
+```yaml
+uv_exits_2: >
+  uv's own errors exit 2 — no reachable index with a cold cache (after
+  11.5 s of retries), no Python 3.11 it may use. A PreToolUse hook that
+  exits 2 blocks the tool call, so today's hook string would refuse
+  every Bash call in that state. Missing uv is env's 127 instead.
+environment_per_path: >
+  uv keeps one environment per launcher path as invoked:
+  ~/.local/bin/cairn, the main checkout's bin/cairn and each worktree's
+  are three. The first call on a new path builds one from the cache in
+  about 140 ms, network or not.
+symlinks: >
+  __file__ is the path as invoked and resolve() follows the link, so
+  the launchers' sys.path line finds cairn_lib and roady_lib unchanged.
+```
+
 # Goal
 
 cairn and roady run on Python 3.11 or later with PyYAML, wherever they
@@ -63,6 +82,8 @@ machine gets. Their stated dependencies are uv and git.
 - cairn's pre-commit hook runs both suites on Python 3.11 or later.
 - The plugin's guard hook still answers, and a guard call costs no more
   than about 15 ms over today's.
+- The guard hook still fails open: when uv cannot run the launcher, the
+  Bash call runs.
 - Each README's dependency list says uv and git, and why uv.
 - `/usr/bin/python3` and the user's PATH are unchanged.
 
@@ -71,3 +92,7 @@ machine gets. Their stated dependencies are uv and git.
 - F079's preparation, 2026-10-03: no `tomllib` on the machine's Python
   3.10.12, and `tomli` not installed.
 - The maintainer's choice of the 3.11 floor through uv, 2026-10-03.
+- T026's preparation, 2026-10-03: a guard call through the hook's
+  command, median of 30 runs in three rounds, 92.0–92.6 ms today and
+  97.1–98.3 ms through a uv launcher; both suites green on 3.11.16 with
+  the launchers through uv, in a scratch copy of the repository.
