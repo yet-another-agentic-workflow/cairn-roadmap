@@ -70,7 +70,8 @@ maps it onto `tasks/**/00-meta.yml`, so the mapping reaches every tier.
 ## Tools
 
 `roady roadmap` reads this directory and answers questions about it.
-It needs Python 3 and PyYAML, and never writes a roadmap file.
+It runs through uv (Python 3.11 or later, with PyYAML), and never writes
+a roadmap file.
 
 ```sh
 roady roadmap next          # what should I work on?
