@@ -1,9 +1,9 @@
 id: F082
-title: "Ship roady's workflow rules with roady, not a copy in each store"
+title: "Keep text a tool owns in the tool, not a copy in each project"
 status: backlog
 epic: E17
 milestone: v0
-abstract: "instructions.md and 00-RULES.md are byte-identical copies in every store, so each roady change must be mirrored by hand"
+abstract: "Rule files and schemas describing roady and cairn are copied into each project and drift from the tools"
 components:
   - meta
 depends_on: []
