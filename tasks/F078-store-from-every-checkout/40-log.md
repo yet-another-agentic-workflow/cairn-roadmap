@@ -6,7 +6,7 @@ Executed under a lead, in a worktree at
 
 ## Final state of the branch
 
-**Tip `d082b2d`, committed by the lead from the main checkout**, where
+**Task commit `d082b2d` (tip now `12a5c7b`, see Rework round 1), committed by the lead from the main checkout**, where
 the hook ran both suites green (cairn 442 OK, roady 548 OK). The tracked pre-commit hook refused the
 commit: it runs cairn's suite, and
 `test_configuration.ThisRepositoryTest.test_this_repository_declares_where_its_records_are`
@@ -178,4 +178,134 @@ from this nested worktree, no flag:
   roady roadmap store   {cairn}/roadmap
   roady task check      store: {cairn}/roadmap
                         no findings, exit 0
+```
+
+## Rework round 1
+
+A fresh review under the lead. Executed in another nested worktree on
+the same branch; the rework is left staged on `d082b2d` and the lead
+commits it from the main checkout (the tracked hook fails in any
+`.claude/worktrees/` worktree on cairn's `ThisRepositoryTest`, T025 item
+8). Tip: `12a5c7b`, the lead's rework commit on `d082b2d`.
+
+### Baseline (before the first edit)
+
+```text
+roady suite   548 tests, OK
+cairn suite   442 tests, FAILED (failures=1) — ThisRepositoryTest, T025's
+new tests written first, against the unfixed code: 12 failures —
+  the flag in 3 positions x main, sibling and nested worktree: 9
+    (exit 0, "no findings": the reference was not scanned for)
+  no-roady.yml fallback: check scanned the guessed tree (exit 2),
+    accept reasoned about its branch (exit 2, not 1), --install-hook
+    set core.hooksPath in the guessed repository (exit 0)
+```
+
+### What was wrong, and the shape of each fix
+
+- **1, `--roadmap` skipped the scan.** `cli._configuration` built the
+  configuration without the anchor, so `spelled()` fell back to the
+  root, `relative_to` refused the absolute named store and the prefix
+  went absolute. The anchor is now passed through, and `spelled()` uses
+  `relpath`. **Deviation from the reviewer's fix:** applied as given,
+  it also changed a store *declared* absolute from an absolute prefix
+  (main's behaviour) to `../../…` — because `of_store` defaulted the
+  anchor to the root. Now `anchor` is None exactly when the store was
+  not declared relative, and `spelled()` keeps the absolute form there
+  (the `anchor is None` branch as before). `DeclaredAbsoluteStoreTest`
+  pins it; the reviewer's exact variant fails it (R3).
+- **2, the fallback guessed a repository for everyone.** Lead's
+  decision applied: `cli._named_store_alone` gives `store.parent` as
+  root only to a command whose parser sets `guesses_repository=True` —
+  `task path`, `touching`, `deriving`; every other command gets
+  `root=None`. `roady/CLAUDE.md`'s "replaces nothing else" stays true:
+  the new paragraph says that in no repository there is no working
+  directory's repository to keep, and who gets the guess.
+- **3, the dotfiles layout.** Not changed, by the lead's decision.
+  Documented in `roady/CLAUDE.md`'s hook bullet and as its own heading
+  in `task.md` under `task check`, with the reason (a flag through
+  `transition.py`/`landing.py`, F077's and F080's). Written as a
+  heading, not a `trap:` block: the trap schema scans `doc/` only and
+  reports a block anywhere else as misplaced, and no roady page carries
+  one.
+- **4, surviving mutations.** One test each; MU7 turned out killable,
+  so there is no near-equivalence note: `present_files` without the
+  hook's index differs for a file git ignores but the hook's index
+  holds (`git add -f` into a `commit -- <paths>` index).
+  `HookIndexTest` builds that index and sets `GIT_INDEX_FILE`.
+  The `GIT_INDEX_FILE` test for MU8 first asserted only that a store
+  write lands, and survived: with the worked index inherited, `git add`
+  stages the task file *into the worked repository's index* and the
+  pathspec commit still lands in the store. It now asserts the worked
+  index holds no task file and the store's status is clean.
+- **5, nits.** `task.md`'s hook paragraph now says what git exports in
+  the main and in a linked worktree. `working_tree()` takes what the
+  command does to the tree; `--install-hook`'s refusal reads
+  `'task check --install-hook' configures a working tree's git`, as the
+  docs say; `accept`'s message is byte for byte unchanged.
+  `task check F001 --roadmap X F002` left as argparse answers it.
+
+### Mutations
+
+Each run against the whole roady suite unless named, then restored.
+
+```text
+MU1  cli: store_configuration(store) -> None under --roadmap
+     -> FAIL named_store_s_declared_overview_is_where_it_lands,
+        a_write_to_the_named_store_commits_as_its_identity
+MU8  HOOK_VARIABLES = ("GIT_DIR",)
+     -> FAIL a_work_tree_the_hook_names_does_not_answer_for_the_store,
+        an_index_the_hook_names_is_not_where_the_store_stages
+        (each test sets one variable alone)
+MU16 relative() without normpath
+     -> FAIL a_write_from_the_nested_worktree_names_the_store_plainly
+        (printed /…/work/../roadmap)
+MU7  present_files without inherit_hook
+     -> FAIL a_file_only_the_hook_s_index_holds_is_scanned
+R1   cli passes anchor None under --roadmap
+     -> FAIL the_flag_naming_the_store_finds_the_same_reference x9
+R2   cli passes found.root instead of found.anchor
+     -> FAIL the same test, the 3 nested-worktree subtests; and the
+        flagged subtests of DeclaredAbsoluteStoreTest
+R3   _located anchors a store declared absolute at the root (the
+     reviewer's variant)
+     -> FAIL a_reference_by_the_absolute_path_is_found x4
+R4   spelled() with relative_to and the absolute fallback (the defect)
+     -> FAIL the_flag_naming_the_store_finds_the_same_reference x9
+R5   the fallback always guesses
+     -> FAIL check_skips_the_scan..., accept_refuses...,
+        install_hook_refuses...
+R6   the fallback never guesses
+     -> FAIL path_prints_relative_to_the_store_s_parent
+     touching and deriving never read the root, so removing their
+     guesses_repository is equivalent; they carry it as cairn's seam
+R7   --install-hook refusal with the default wording
+     -> FAIL installing_the_hook_still_refuses_in_the_store,
+        install_hook_refuses_rather_than_configure_a_guessed_clone
+```
+
+### Final gate
+
+```text
+roady suite   560 tests, OK (from the worktree root and from roady/)
+cairn suite   442 tests, FAILED (failures=1) — the baseline failure
+bin/cairn adr check                        no findings, exit 0
+grep _add_roadmap_option|_roadmap_root     nothing
+grep '"--roadmap"'                         1 line, roady_lib/cli.py:66
+grep 'takes? no .--roadmap' (docs)         nothing
+grep 'writing commands take' adr.md        nothing
+grep 'No command here takes'               nothing
+grep 'def main_worktree'                   1 line, repository.py:427
+roady --roadmap doc/roadmap task check F001
+              stderr "store: …/project/doc/roadmap", no findings, 0
+roady task --roadmap doc/roadmap path F001
+              F001's directory under doc/roadmap/tasks/, exit 0
+by hand, from this nested worktree:
+  roady task check                         store …/roadmap, no findings
+  roady --roadmap <abs store> task check   the same
+from a directory in no repository, --roadmap <fixture store>:
+  task accept F001 --dry-run    "'task accept' reads a working tree",
+                                exit 1
+  task path F001                F001's directory, relative to the
+                                store's parent as before, exit 0
 ```
