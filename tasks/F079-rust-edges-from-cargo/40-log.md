@@ -150,3 +150,103 @@ bin/cairn adr check   no findings, exit=0
 
 keepclone's ten manifest crossings are the ten the plan's probe
 listed, each under the via naming the reached crate's `src/lib.rs`.
+
+## Rework round 1, under the lead
+
+On the review of `12d5f45`. The lead's decisions, taken as given: fix
+the workspace search, kill the surviving mutations (M-g is equivalent
+and left), name the line's failure modes in `_key_lines`, re-run the
+boundary line with a revision, and sync the fixture project's schema
+prose. The lead waived "`bin/tests/project/` is untouched" for that
+prose only.
+
+### The workspace root ignored `exclude` (default 10 was incomplete)
+
+Default 10 said "the nearest ancestor `Cargo.toml` that declares
+`[workspace]`". Cargo's rule, read in its source
+(`src/workspace/workspace.rs`: `find_root`, `get_ws_root`,
+`is_excluded`, `find_workspace_root_with_loader`):
+
+```yaml
+own manifest: a [workspace] in it makes it its own root; a
+  package.workspace pointer is followed, no exclude consulted
+ancestors: from the parent directory upwards, each manifest declaring
+  [workspace] is the root unless is_excluded(member), else the search
+  goes on
+is_excluded: some `exclude` entry is the member's directory or above
+  it, and no `members` entry is. Both joined to the root and compared
+  with Path::starts_with, component-wise and unexpanded, so a glob in
+  `members` never brings an excluded crate back
+```
+
+Checked against cargo 1.98.1 (`cargo metadata --offline`) in scratch
+projects, and cairn now agrees on each:
+
+```text
+                                         cargo           cairn now
+p2  root excludes crates/x               cargo refuses   none
+p3  inner/ excludes x, outer lists it    outer-b         outer-b
+g1  members ["crates/*"], exclude x      cargo refuses   none
+g2  members ["crates/x"], exclude crates crates/b        crates/b
+g3  members ["crates/*"], exclude crates cargo refuses   none
+g4  [package] + [workspace] in one file  its own root    its own root
+```
+
+Seen in Cargo's source and not fixed, as outside the lead's decision:
+during the ancestor walk Cargo also follows an ancestor *package's*
+`package.workspace` pointer, and after finding a root it refuses a
+crate that root does not count as a member ("current package believes
+it's in a workspace when it's not"). cairn does neither; each can only give
+a crossing where Cargo refuses the tree.
+
+### Mutations, against the 36 Cargo tests
+
+```text
+M-x  search skips the member's own directory   own-[workspace] test
+M-z  target tables read `dependencies` only    target build-dep test
+M-h  a header line records no key              [dependencies.crypto]
+M-m  no guard in _header                       neither-header-nor-key
+M-n  no guard in _key                          neither-header-nor-key
+M-b  no fallback to the table's line           inline-table test
+M-r  setdefault -> assignment                  dotted-key test
+E1   exclude ignored (the bug)                 3 exclude tests
+E2   members not consulted                     explicit-member test
+E3   exclude compared by equality only         exclude-above test
+E4   exclude compared as a string prefix       not-a-prefix test
+E5   members glob expanded                     exclude-above, p2 tests
+```
+
+Each was caught. M-m and M-n are caught by the one line
+`  ["a=b", "c"],`, which fails `tomllib` as a header and again as a
+key; the outputs show each mutation's own `TOMLDecodeError`.
+
+### The boundary line could not fail
+
+The plan's `git diff --stat -- checking.py … bin/tests/project roady`
+had no revision, so it compared the working tree to the index: empty
+before the change was staged and empty after. Run with the change
+staged, it still printed nothing, though `bin/tests/project` was
+staged-modified. Run as
+`git diff --stat 0d28217 HEAD -- checking.py ports.py model.py
+loading.py roady` it is empty, which is the committed tip; against the
+working tree (`git diff --stat 0d28217 -- … bin/tests/project`) it
+shows the fixture schema alone, the waived prose.
+
+### Gate
+
+```text
+cairn suite   Ran 486 tests; FAILED (failures=1): the same
+              ThisRepositoryTest as the baseline (475, 1), nothing else
+roady suite   Ran 568 tests; OK (baseline the same)
+adr check     no findings, exit 0
+keepclone     now at e2cee9bf (main moved since 512afc10), status
+              --short -- core doc mobile backend empty before and after
+  arch check  no findings, exit 0
+  arch usage  grep -c '/Cargo.toml$' -> 10
+'.rs' grep    nothing
+fixture copy  diff against the shipped schema: the registries block only
+```
+
+Tip: `bd593fc`, the lead's rework commit on `12d5f45`, made from the
+main checkout, where the hook ran both suites green (cairn 486 OK, roady
+568 OK).
