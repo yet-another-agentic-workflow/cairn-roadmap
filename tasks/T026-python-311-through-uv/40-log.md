@@ -98,3 +98,62 @@ guard_call_median_30_runs_x3:
 `roady/bin/roady_lib/documents.py` line 10, in the module docstring, is
 120 columns. The boundary allows the install hint only (row 5).
 Reported to the lead.
+
+## Rework round 1
+
+From a fresh review, under the lead; staged on `536c722`. tip: the
+lead's rework commit `57dbf4f` on 536c722. The
+lead's decisions: items 1, 2, 4, 5 and 7 fixed, 3 a known limit in the
+result, 6 the lead's. For item 2 the lead relaxed the "line 1 and the
+metadata only" launcher boundary.
+
+```yaml
+baseline:
+  suites_on_3.11: cairn 448 run, ThisRepositoryTest only; roady 566 OK
+  repro_item_1: >
+    UV_PYTHON_PREFERENCE=only-system bin/cairn adr check → uv's
+    "error: No interpreter found", exit 2
+  repro_item_2: >
+    UV_PYTHON=3.10 bin/cairn adr check → "no findings", exit 0; a probe
+    with the same header printed 3.10.12 after uv's warning, which
+    --quiet hides. /usr/bin/python3 bin/cairn --help → exit 0
+  timing_identical_launchers: 109.0/107.7, 115.8/111.2, 109.0/111.6 ms
+    (the machine was ~15 ms slower than in round 0's baseline)
+```
+
+- **uv's failures are not all `2`.** The brief's sentence, "uv reports
+  them with 2 and `error:`", holds for no interpreter and an unreachable
+  index (both `error:` lines, exit 2), but uv's offline resolver failure
+  — cache without PyYAML — is exit 1 with a `×` line. What does hold:
+  a `2` from uv always came with an `error:` line, and cairn and roady
+  print `error:` only from their entry points, with 1. Every Exit codes
+  sentence says that instead. guard.md's "uv reports its own failures
+  with `2`" said the same too broadly and now names the failures below
+  it.
+- **The floor check carries the floor as a literal**, a second
+  statement beside `requires-python`. The alternative, reading the
+  metadata from `__file__`, puts a file read, a regex and a new failure
+  mode ("the line did not match") in front of every call, the guard's
+  included. Instead, `LauncherFloorTest` runs the real launcher (runpy,
+  in a subprocess, with `sys.version_info` set first) one minor below
+  and exactly at the floor read from the metadata, and pins the message
+  — so a check looser, stricter or with another floor in its message
+  fails a named test.
+- **roady's suite on 3.10 now has one more failure than the gate
+  says**: `test_worktrees.NestedWorktreeTest.test_a_commit_through_a_
+  hook_running_check_lands` errors, because its hook runs `sys.executable
+  bin/roady task check` and the launcher refuses 3.10. With the check
+  disabled in a scratch copy it passes on 3.10. This is the refusal
+  working; the floor test still names 3.11.
+- **The README's quoted message is locale-dependent**: under a UTF-8
+  locale coreutils prints `‘uv’` with typographic quotes, under C
+  `'uv'`. The README quotes the C form, as the plan did.
+- **The whole hook in a main-checkout layout could not be run**: the
+  session's isolation guard refuses `env -C <dir> sh …` as possibly git
+  outside the worktree, and wrapping it in a runner to get past the
+  guard is not something to do. In the worktree the hook stops at
+  ThisRepositoryTest as before; its later lines (roady's suite on 3.11,
+  `bin/cairn adr check`) were run on their own.
+- **guard.md's table** gained a `UV_PYTHON` row: that state now ends
+  in the launcher's refusal as a hook error, a state the table did not
+  have.
