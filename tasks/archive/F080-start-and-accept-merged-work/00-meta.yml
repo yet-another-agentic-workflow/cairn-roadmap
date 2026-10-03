@@ -1,6 +1,6 @@
 id: F080
 title: "Move a task into in-progress, and accept work already on main"
-status: review
+status: done
 epic: E17
 milestone: v0
 abstract: "No command sets in-progress or takes a task back from review, and accept refuses work already on main"
