@@ -1,17 +1,22 @@
 id: T025
 title: "Fix six small tool frictions from the October retro"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E17
+milestone: v0
+abstract: "Six small cairn and roady frictions, each cheap, worked in one pass"
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 9
+ease: 6
+ICE: 324
+evidence_confidence: 8
+consistency: 7
 created: 2026-10-03
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Each fix was approved by the maintainer in the retro; the shape of
+  each is small and stated, its mechanism the executor's.
+derives_from:
+  - P003
