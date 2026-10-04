@@ -7,7 +7,7 @@ why: >
 signals:
   - users-affected
   - rule-broken
-state: draft
+state: proposed
 tasks: []
 blocks: []
 related:
