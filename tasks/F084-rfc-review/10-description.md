@@ -33,6 +33,14 @@ The same model under several instruction files is less independent than
 it looks, which is why this starts with one agent. Whether reviews stay
 is decided by a count, not by an opinion.
 
+Decided in preparation, as defaults open to veto (`30-plan.md`):
+perspective files are `doc/perspectives/<name>.md` in the project
+repository; the lead names an RFC's perspectives by adding pending agent
+rows, and the review agent fills them through `roady rfc review`, which
+never writes a human's row; the count is `roady rfc outcomes`. No
+perspective file is written for cairn itself: a project's first set
+comes through an RFC the maintainer reviews.
+
 # Goal
 
 A lead that decides something with a signal present has its reasoning
