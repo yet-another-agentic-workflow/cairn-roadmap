@@ -1,13 +1,78 @@
 id: RFC001
 title: "Should a reviewer run the tests again that the executor already ran?"
-why:
-signals: []
+why: >
+  Running the tests again is more than half of a reviewer's test time and
+  makes every task take longer, but nobody has counted how many defects
+  it finds, and the maintainer wants both short tasks and good reviews.
+signals:
+  - users-affected
+  - rule-broken
 state: draft
 tasks: []
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - T027
+  - F086
+options:
+  - key: A
+    summary: Keep it; the reviewer runs every check itself
+    gains: >
+      Nothing changes, and nothing new can go wrong. The reviewer sees
+      every test pass with its own eyes, in its own clean copy of the
+      branch, so a wrong or old report from the executor is caught.
+    costs: >
+      About 7.4 hours in 30 days stay spent on test commands the
+      executor had already run (exact), and every task waits for them.
+      The run is on the commit the reviewer saw, not always on the
+      commit that lands: a lead may still change the branch after the
+      last review.
+    why_not: >
+      It pays the most time for a benefit nobody has measured, and it
+      still does not test the commit that lands.
+  - key: B
+    summary: >
+      The reviewer does not repeat a test command the executor ran on
+      the same commit and reported with its output
+    gains: >
+      The largest time saving: up to 7.4 hours in 30 days, less the runs
+      a reviewer still makes (an upper bound; the true saving is not
+      measured). The reviewer keeps its own probes and its mutations
+      (it breaks the code a test guards and sees the test fail). One
+      session report says the serious defects were found by such
+      probes.
+    costs: >
+      The reviewer trusts the executor's report of a test run. A test
+      that passed by luck, a report copied from an older run, or a
+      result that depended on files only the executor's working copy
+      had, can reach the main branch. The reviewer still runs the suite
+      when the branch changed after the executor's run or the output is
+      missing, so the rule has a condition to check and can be misread.
+    why_not: >
+      Nobody runs the full tests again on the commit that lands, in a
+      clean copy; in a project with no commit hook that runs the tests,
+      that check is gone.
+  - key: C
+    summary: >
+      As B, and the lead runs the full test suites once more when it
+      accepts the task
+    gains: >
+      Most of B's saving in review, and one full test run on the exact
+      commit that lands, in a clean copy, by someone other than the
+      executor. That run also covers changes the lead made after the
+      last review. In cairn it costs nothing new: the commit hook
+      already runs both suites on every commit.
+    costs: >
+      One full test run per task at the accept, and the task is not
+      done until it ends. In keepclone (the other project that uses
+      these tools, with Rust and Flutter test suites) that run may take
+      several minutes; its length is not measured, so the net saving
+      there per task is not known. A failure found that late sends the
+      task back after its review has ended.
+recommendation: C
+reviewers:
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
