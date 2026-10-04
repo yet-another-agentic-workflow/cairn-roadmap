@@ -1,17 +1,23 @@
 id: F083
 title: "Give a question for the maintainer a record of its own, the RFC"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E17
+milestone: v0
+abstract: "What a lead asks the maintainer lives in chat, memory files and task text, and is counted by hand"
+components: 
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 7
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 5
 created: 2026-10-04
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The record, its states and its layout were settled with the
+  maintainer in the design round of 2026-10-04; the command names and
+  the directory are the preparer's to choose.
+derives_from:
+  - P001
