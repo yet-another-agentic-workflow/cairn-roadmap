@@ -12,7 +12,11 @@ not pushed, not merged):
 6e26101 feat(rfc): move an rfc only along the maintainer's flow
 f71b6a3 feat(rfc): list what waits for the maintainer and show one rfc
 8d2ce05 doc(rfc): say which rfc command answers which question   (Closes F083)
+e310145 fix(rfc): refuse an accepted rfc whose answer is empty, and prove the rest
 ```
+
+e310145 answers review round 1 and has no footer; each finding is
+answered in 40-log.md, "Review round 1".
 
 Proposed for the store, where `schema.yml` and `00-RULES.md` are edited
 and left uncommitted for the lead:
@@ -100,17 +104,18 @@ store (uncommitted): schema.yml, 00-RULES.md
 
 ## Tests
 
-Final runs at 8d2ce05, from the repository root:
+Final runs at e310145, from the repository root:
 
 | Check | Result |
 | ----- | ------ |
 | `uv run --python 3.11 --with pyyaml -m unittest discover -s bin/tests` | 645 tests, OK (baseline 645) |
-| same, from `roady/` | 765 tests, OK (baseline 692; 73 new) |
+| same, from `roady/` | 778 tests, OK (baseline 692; 86 new) |
 | `bin/cairn adr check` | no findings, exit 0 |
 | `roady/bin/roady rfc check` (cairn's store, edited schema) | `note: rfcs/vocabulary.yml is not there; signals and perspectives are not compared`, `0 RFCs read: 0 errors, 0 warnings`, exit 0 |
 
-41 mutations of the code behind the load-bearing tests, all killed;
-the table is in 40-log.md.
+54 mutations of the code behind the load-bearing tests, all killed:
+41 from the first run and 13 from review round 1. All 54 were run
+again against e310145. The tables are in 40-log.md.
 
 ## Evidence per acceptance criterion
 
@@ -140,7 +145,13 @@ option count are warnings, the rules across fields hold.**
   with no tasks (M7); an absent vocabulary compares nothing and stderr
   says so on one line (M8, M12); a comment with quotation marks in a
   `|` block loads unchanged (M9); an unreadable header is a finding and
-  the next RFC is still checked (M10).
+  the next RFC is still checked (M10); a missing `10-body.md` is an
+  error (R12); an id named twice in `tasks`, `blocks` or `related`
+  warns and is counted once (R11a, R11b); a vocabulary key that is not
+  a mapping stops the check with exit 1 (R10).
+- A new RFC's commit leaves another RFC's staged and modified files as
+  they were (R5a). A title with a colon, `#`, quotes and a backslash
+  reads back unchanged (R7).
 
 **2. A state changes only along the flow; any other change is
 refused.**
@@ -151,10 +162,13 @@ refused.**
   `test_the_fixture_declares_the_maintainers_flow` pins the table to
   the plan's flow. proposed → stale and stale → proposed are refused,
   stale → draft is made.
-- Accepting without an answer or with a pending required reviewer is
-  refused and names the rule (S3, S4). A move changes only the
-  `state:` line (S7) and commits the RFC's directory alone, printing
-  carried and left (S6).
+- Accepting is refused, naming the rule, when there is no answer, an
+  answer with an empty chosen, rationale or date (R1a, R1b), an answer
+  naming no option, or a required reviewer, human or agent, not at
+  accept (S3, S4, R2). Another RFC's error does not refuse this move
+  (R6). A move changes only the `state:` line (S7) and commits the
+  RFC's directory alone, beside another RFC's staged and modified
+  files, printing carried and left (S6, R5b).
 
 **3. One command lists the proposed RFCs whose human reviewer has not
 answered, one line each, with how many tasks each blocks.**
@@ -203,8 +217,9 @@ layout.**
 
 - `NeedsAttentionTest`: the fixture's RFC002, accepted by two agents,
   prints `Needs attention` / `accepted without a human reviewer`
-  between the Reviewers and the Options (W8); an accepted RFC with a
-  human, and a proposed one, print no such section (W9). An error
+  between the Reviewers and the Options (W8). No such section prints
+  for an accepted RFC with a human (W9), for one with a human and an
+  agent (R3), or for a proposed RFC with only agents (R4). An error
   finding is listed there; a warning is not.
 
 **6. The reference page and the toolbox say which command answers which

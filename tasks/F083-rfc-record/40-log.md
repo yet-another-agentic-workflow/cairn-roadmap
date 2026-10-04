@@ -138,3 +138,83 @@ toolbox, CLAUDE.md and the skills say nothing that the RFC docs
 contradict. After the rebase: cairn 645 OK, roady 765 OK, `adr check`
 no findings, `rfc check` on the store exit 0. The new tip is 8d2ce05.
 The lead accepted the stacked options layout in `show`.
+
+## Review round 1
+
+All fixes are in one commit, e310145, on top of 8d2ce05. It has no
+footer; `Closes F083` stays on 8d2ce05.
+
+1. Defect, fixed. `_acceptance` now reports `accepted with an empty
+   answer.<chosen|rationale|date>` for each empty part. That `chosen`
+   names an existing option was already the `option_key` rule, in any
+   state; it is now also tested through `rfc state`. Tests:
+   test_rfc_check `test_accepted_with_an_answer_of_empty_parts_is_an_error`;
+   test_rfc_state `test_an_answer_of_empty_parts_refuses_accepting`
+   (exit 2, HEAD unchanged) and
+   `test_an_answer_naming_no_option_refuses_accepting`. Mutations R1a
+   and R1b (the empty-part check removed) are caught by the first two.
+2. Test added: `test_a_required_agent_still_pending_refuses_accepting`.
+   Mutation R2 (the required rule limited to humans) is caught.
+3. Test added: `test_accepted_with_a_human_and_an_agent_needs_no_attention`.
+   Mutation R3 (`all` replaced by `any`, so "no human" means "an
+   agent is present") is caught.
+4. Test added: `test_proposed_with_only_agents_needs_no_attention`.
+   Mutation R4 (the accepted condition dropped) is caught.
+5. Tests added in test_rfc_new and test_rfc_state:
+   `test_another_rfcs_staged_and_dirty_files_stay_out`. Another RFC
+   has a staged body and an unstaged header edit; the commit holds
+   only the RFC written, and the other RFC's files stay staged and
+   modified. Mutations R5a and R5b (the commit takes ".") are caught.
+6. By design one RFC's error does not refuse another RFC's move. The
+   filter was the header path only; it is now `checking.errors_in`,
+   which takes any file in the RFC's directory (so a missing body
+   counts too). `rfc show` and `rfc state` both use it. The reference
+   page says this under `rfc state`. Test added:
+   `test_another_rfcs_error_does_not_refuse_this_move`. Mutation R6
+   (every error in the store counted) is caught.
+7. Test added: `test_a_title_needing_quoting_reads_back_unchanged`.
+   The title has a colon, `#`, double and single quotes and a
+   backslash; it parses back equal and `show` prints it equal.
+   Mutation R7 (title written unquoted) is caught.
+8. The example claimed relative paths for the new files. A run from a
+   checkout with `store: ../roadmap` prints them absolute, as `task
+   path` does, while the commit line says `../roadmap: committed`
+   (the task writers' `report_committed`). The example now shows that
+   output. The behaviour is unchanged, because it matches `task path`.
+9. README's exit-code paragraph and roady/CLAUDE.md's writers
+   paragraph are rewrapped; my earlier edit had left one 103- and one
+   114-character line. toolbox.md: every section boundary on the page
+   is a doubled `---`, eight times, from before F083, and the new
+   section follows that. I found no `---` the RFC section adds beyond
+   the page's pattern, so I left it.
+10. A vocabulary key that holds anything but a mapping (an empty key
+    reads as an empty mapping) now raises RfcError naming the key, so
+    `rfc check` exits 1. Test:
+    `test_a_vocabulary_key_holding_a_list_is_malformed`. Mutation R10
+    (skip the key) is caught.
+11. An id named twice in any list whose type ends in `_id` (`tasks`,
+    `blocks`, `related`) is a warning. `Rfc.blocked` counts each task
+    once, for `show` and `waiting`. Test:
+    `test_an_id_named_twice_warns_and_is_counted_once`. Mutations R11a
+    (no warning) and R11b (counted twice) are caught.
+12. A missing `10-body.md` is an error at that file's path. Test:
+    `test_a_missing_body_is_an_error`. Mutation R12 (body always
+    present) is caught.
+
+Not touched, as the lead said: any further protection of a `kind:
+human` row.
+
+Mutations re-run: the 13 new ones, and all 41 earlier ones against the
+changed code, so 54 in all, every one caught. Two old mutation texts
+were updated to match the current lines: M10, after `Unreadable`
+gained `name`, and W4, after `blocks` became `blocked`.
+After the commit: cairn 645 OK, roady 778 OK, `adr check` no findings,
+`rfc check` on the store exit 0. The tip is e310145.
+
+## Review round 1, closed by the lead
+
+Tip after the round: `e310145`. The same reviewer re-checked it and
+accepted; one mutation survives (a directory named `RFC001x` claims
+the id), not load-bearing. The reviewer's signal, that nothing
+proves a `kind: human` row came from a human, is with the maintainer
+and is not part of this task.
