@@ -65,3 +65,5 @@ context, and the next baseline shows it.
 - `F086-agent-run-cost/probe/analysis-2026-10-05.md`, sections 1, 2
   and 8; one row per run in the data file beside it (kept out of git;
   a copy is in `{cairn}/metrics`).
+- This task's `probe/` scripts: the causes behind the four, and the
+  numbers the next baseline reads (`30-plan.md`, "How to measure").
