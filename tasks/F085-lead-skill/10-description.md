@@ -29,6 +29,18 @@ artifacts: where a lead's working files go, so they stop collecting in
            a screenshots folder and in memory
 ```
 
+The four session reports beside the note show six failures the skill
+answers with a rule each: leads wrote the maintainer's consent in the
+maintainer's voice; a lead miscounted the tasks it filed; leads edited
+work after the last review and accepted it without a re-check; a lead
+passed its own context stop; every reviewer's "for the maintainer"
+became the lead's decision; and the maintainer never read the veto
+tables, so a default a lead takes is the lead's decision and is never
+recorded as reviewed.
+
+`30-plan.md` sorts every rule of the memory file into general (moves),
+keepclone's own (stays) or dropped (with the reason).
+
 The parts of the memory file that are keepclone's own (cargo targets,
 devices, the fvm guard) stay in keepclone. A cairn lead may not change
 keepclone's files beyond minor documentation, so shrinking the memory
