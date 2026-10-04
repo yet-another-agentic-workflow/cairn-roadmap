@@ -4,6 +4,7 @@
 
 Committed on `chore/T027-cheap-time-savings` as 9e7f906, parent 90d7bf4
 (the lead's brief: commit on the task branch, never push or merge).
+Review round 1's wording fixes are b39143b on top, without a footer.
 
 ```
 chore(roadmap): tell agents what a worktree refuses, and what to use instead
@@ -30,10 +31,10 @@ store's rules (the plan's Boundaries).
 - `task-execute` § 1 and `task-review` § 2 now say that in a worktree
   Claude Code refuses a Bash call it cannot verify, and name what to use:
   Read for reading files, Edit or Write for changing them, paths spelled
-  out, git in its own call.
+  out, no `cd` before git.
 - `task-execute` § 3 and `task-review` § 2 now say: send a check's whole
-  output to a file at a literal path, read more of the file to see more,
-  never run the check again for that.
+  output to a file at a literal path, read more of it from that file,
+  never run it again only to see more.
 - `task-prepare` and `task-create` now say to open the task's files with
   Read first, because Edit refuses a file Read has not opened.
 - `task-update`'s example uses `roady roadmap search F014` instead of a
@@ -68,9 +69,7 @@ Each line went only into the skills of the roles that showed the loss:
 Check that could fail: `git grep -n -E "refuses a Bash call|whole
 output to a file|Read has not opened|roadmap search F014" 90d7bf4 --
 roady/skills` finds nothing on the base; `grep` of the same pattern on
-the branch finds the new lines in all five skills (task-review 67, 69,
-70; task-prepare 58; task-create 122; task-execute 129, 131, 132, 207;
-task-update 86).
+the branch finds the new lines in all five skills.
 
 Each line was read as the agent who must follow it, against the rest
 of its skill:
@@ -104,7 +103,13 @@ preparer 168).
 | edit before Read | `edit_before_read` | `F086-analyse.py` § 8, "failed or denied tool calls by class" | 492 | falls |
 | test reruns | "first output filtered, run again to see more" + "first ran in the background", and their hours | `T027-causes.py` "## 3. test reruns" | 181, 0.86 h | falls |
 | long output | share of "cat/sed -n/head of files" | `T027-causes.py` "## 4. shell output re-read" | 56.9% | falls as reads move to Read |
-| long output | carried tokens per executor run | `F086-analyse.py` § 2 "carried M" / executor runs | this baseline's value | must not rise |
+| long output | carried tokens per executor run | `F086-analyse.py` § 2 "carried M" / executor runs | 3454M / 209 runs, about 16.5M | must not rise |
+
+The baseline's "no-edit reruns" count (`F086-analyse.py`) counts only
+Edit and Write as an edit, so it does not see an edit made through the
+shell; for the next baseline, read the sum of "first output filtered,
+run again to see more" and "first ran in the background" in
+`T027-causes.py` § 3 (181 here) instead.
 
 Compare runs on the same auto-mode text (`T027-automode.py`), not
 before against after: the softer text since 2026-10-02 moves the same
@@ -128,8 +133,8 @@ new line is 80 characters or shorter.
 
 - `roady/skills/task-execute.md` (3.0 to 3.1): a four-line paragraph in
   § 1 after the working-set paragraph; § 3's background paragraph now
-  also says where the output goes and that a check is not run again to
-  see more. Its reason ("in sequence, the slower of the two is wasted")
+  also says where the output goes and that a check is not run again
+  only to see more. Its reason ("in sequence, the slower of the two is wasted")
   was shortened to make room.
 - `roady/skills/task-review.md` (1.0 to 1.1): two bullets at the top of
   § 2's list, the shell rules and the output rule. The reviewer's
@@ -148,20 +153,20 @@ The lines as added:
 task-execute § 1:
 **In a worktree, Claude Code refuses a Bash call it cannot verify.** Read
 files with Read; change them with Edit or Write, not `cat`, `sed`, a heredoc
-or a script. Edit and Write refuse an existing file Read has not opened.
-Spell each path out, never in a variable or `$(…)`; run git in its own call.
+or an inline script. Edit and Write refuse an existing file Read has not opened.
+Spell each path out, never in a variable or `$(…)`; do not `cd` before git.
 
 task-execute § 3 (the paragraph's new end):
 they run**: in sequence, the slower of the two is wasted. Send each check's
-whole output to a file at a literal path and read its result there; to see
-more of it, read more of that file, never run the check a second time.
+whole output to a file at a literal path and read its result, and any more
+of it, from that file; never run it again only to see more.
 
 task-review § 2:
 * **In a worktree, Claude Code refuses a Bash call it cannot verify.** Read
-  files with Read; change them with Edit or Write, not `sed`, a heredoc or a
-  script. Spell paths out, not in a variable or `$(…)`; run git in its own call.
-* Send a check's whole output to a file at a literal path; to see more of
-  it, read more of that file, never run the check a second time.
+  files with Read; change them with Edit or Write, not `sed`, a heredoc or an
+  inline script. Spell paths out (no variable, no `$(…)`); no `cd` before git.
+* Send a check's whole output to a file at a literal path and read more of
+  it from that file; never run it again only to see more.
 
 task-prepare, What to read:
 * the task's `00-meta.yml` and `10-description.md`, with Read, not `cat` or

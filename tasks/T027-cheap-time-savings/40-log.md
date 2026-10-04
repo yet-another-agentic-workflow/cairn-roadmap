@@ -57,3 +57,31 @@ line.
 One of this execution's own Bash calls was refused: `cd` into the
 worktree, `wc`, then `git diff | grep | awk` in one call. Split into
 separate calls, it ran.
+
+## Review round 1
+
+Fixed in b39143b, on top of 9e7f906, without a footer. No skill gained
+a line: task-execute is still 317 lines, task-review 115.
+
+1. "never run the check a second time" read as a ban on legitimate
+   reruns. task-execute § 3 and task-review § 2 now say "never run it
+   again only to see more".
+2. "a script" read as a ban on generators and formatters. Both skills
+   now say "an inline script".
+3. "run git in its own call" was stricter than what is refused
+   (`git log | cat` runs). task-execute now says "do not `cd` before
+   git"; task-review "no `cd` before git", with "Spell paths out (no
+   variable, no `$(…)`)" to fit 80 characters.
+4. 50-result.md now says that F086's "no-edit reruns" count does not
+   see shell edits, and that the next baseline reads the sum of "first
+   output filtered" and "first ran in the background" in
+   `T027-causes.py` § 3 instead (181 here). It gives the baseline for
+   carried tokens per executor run: 3454M / 209 runs, about 16.5M.
+
+Re-run after the fixes: cairn 645 tests OK, roady 861 tests OK,
+`bin/cairn adr check` no findings.
+
+## Review round 1, closed by the lead
+
+Tip after the round: `b39143b`. The same reviewer re-checked it and
+accepted.
