@@ -152,3 +152,106 @@ verdict and now carries `recorded_by: lead`).
   described in rfc.md and the toolbox as what makes `human` a trace. It
   is not written as a rule in any skill, as the lead said; the store's
   00-RULES.md names `rfc verdict` and `rfc signed` without it.
+
+## Review round 1
+
+The lead's findings, and the lead's decisions on 1-3 (within what the
+maintainer settled: "one list of everything recorded in their name").
+One commit, a20df4c, on top of 5a385e1. Store edits uncommitted.
+
+1. **`rfc signed` could name a choice the human never made.** Changed.
+   Lead's decision: a human's accept names the option it accepts. A
+   reviewer row gains `option` (schema, model, loader). `rfc verdict
+   --verdict accept` requires `--option <key>`; `questions` and `reject`
+   refuse one; an option the RFC lacks is refused. `rfc review` takes
+   `--option` too, optional, accept only. Checker: in state accepted,
+   `answer.chosen` must equal the `option` of every required human
+   accept ("answer.chosen is B, but the required reviewer maintainer
+   (human) accepted A"), so `rfc state accepted` refuses the B-after-A
+   case. `show` and `signed` print the row's own option ("accept A"),
+   and the "chose" column taken from the answer is gone.
+   `human_accept()` in `rfc_store.py` now carries `option: A`, the
+   option F083's `ANSWER` chooses.
+2. **A re-answer dropped the earlier verdict.** Changed. Lead's
+   decision: nothing in a human's name is dropped. The verdict a row
+   held (verdict, option, comment, date, recorded_by) moves into the
+   row's `history:` list, oldest first. `signed` lists the current and
+   every earlier verdict, newest first, marking earlier ones `earlier`;
+   a column empty on every line is left out. `show` prints the current
+   verdict and one line "N earlier verdict(s); roady rfc signed lists
+   every one". The checker reads history entries against a new schema
+   structure, `earlier_verdict`, and asks `recorded_by` of a human's
+   earlier verdict too. To read that structure, `schema.py` now finds
+   structures named by a structure's fields, not only by the header's
+   (a change to F083's reader; the boundary "F083's behaviour does not
+   change" is crossed here by the lead's decision, and F083's suite
+   passes unchanged). The sentence "Every verdict ever recorded stays:
+   a re-answer keeps the earlier one." is in `rfc verdict --help`, `rfc
+   signed --help`, rfc.md, the toolbox, the README and the store's
+   00-RULES.md, and a test reads the first five for it.
+3. **A schema without `recorded_by`.** Changed. `rfc check` and `rfc
+   signed` print one note on stderr naming the reviewer keys the schema
+   lacks (`recorded_by`, `option`) and what is then not checked. `rfc
+   verdict` still refuses there (its row carries `recorded_by`, an
+   unknown key); a test now shows it. rfc.md's "What `human` in a
+   record guarantees" says the checks hold where the schema declares
+   the key.
+4. `rfc --help` names all eleven commands, each in brackets after what
+   it does.
+5. README exit codes name an empty `--recorded-by`, an accept with no
+   `--option`, and an option outside an accept.
+6. The skill says `rfc perspective` prints the path of the file, and
+   that on a refusal the agent reports the message and stops that
+   perspective, recording no verdict. 56 lines.
+7. `show` prints `recorded by "<who>"`, quoted (a `"` inside is
+   escaped), in the last column above the comment, so the verdict
+   column no longer widens with the name.
+
+Mutations for round 1, by the same runner; every one made a test fail:
+
+| # | Mutation | Test |
+| - | -------- | ---- |
+| R01 | the option rule never fires | test_rfc_verdict, AnAcceptNamesItsOptionTest |
+| R02 | the option rule for optional humans only | another_option_refuses |
+| R03 | a human accept without `--option` passes | naming_no_option |
+| R04 | an option on questions passes | option_on_questions |
+| R05 | an option the RFC lacks passes the direct check | option_the_rfc_does_not_have_is_refused |
+| R06 | option not written | fills_the_humans_row |
+| R07 | show prints the answer's option | humans_option_not_the_answer |
+| R08 | signed prints no option | SignedTest |
+| R09 | the earlier verdict dropped | AReAnswerKeepsTheEarlierOneTest |
+| R10 | the history replaced, not appended | third_answer |
+| R11 | history newest first | third_answer |
+| R12 | signed omits earlier verdicts | marks_the_earlier |
+| R13 | signed does not mark earlier | marks_the_earlier |
+| R14 | show gives no count of earlier verdicts | counts_the_earlier |
+| R15 | history not checked for recorded_by | earlier_human_verdict_without |
+| R16 | nested structures not read by schema.py | history tests |
+| R17 | no note when the schema lacks recorded_by | says_so |
+| R18 | note from check only, not signed | says_so |
+| R19 | recorded by not quoted | who_recorded_it_quoted |
+| R20 | recorded by back in the verdict column | who_recorded_it_quoted |
+| R21 | the kept sentence missing from `verdict --help` | OneSentenceEverywhereTest |
+| R22 | the skill's refusal line dropped | test_skills, TheReviewSkillTest |
+
+R16 first survived: the one test it was run against passed vacuously,
+because without nested structures `rfc verdict` refused and nothing
+was written. That test now asserts the write happened, and a new test
+reads a malformed history entry (a verdict outside the set, an unknown
+option); R16 then failed 3 tests.
+
+I used a bare `python3 -c` once, in the scratchpad, to cut one entry
+out of the mutation list; it ran no test.
+
+## Review rounds, closed by the lead
+
+Tip after round 1: `a20df4c`. The same reviewer re-checked it and
+accepted. The reviewer could not edit files in its worktree (the
+permission check refused), so it ran no mutations of its own in either
+round and read the tests behind the executor's 65 instead.
+
+After the re-check the lead corrected two lines of the store's
+`00-RULES.md` the reviewer named ("ever recorded", `--option`).
+Noticed, not fixed: `rfc verdict` prints `recorded by "…"` without
+escaping inner quotation marks (`cli.py`, `write_verdict`); `show`
+escapes them.
