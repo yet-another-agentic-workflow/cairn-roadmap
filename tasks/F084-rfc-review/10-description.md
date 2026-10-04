@@ -59,6 +59,10 @@ is asked only when that check fails or a required human review is due.
   recommendation), for the workflow retro.
 - The reference page says where a project puts its perspective files
   and how one is changed.
+- Added on the maintainer's decision of 2026-10-04: a human's reviewer
+  row says who recorded it; a command of its own writes a human's
+  verdict; one command lists every verdict recorded in a human's name;
+  the reference says this is a trace and not a lock.
 
 # Evidence
 
