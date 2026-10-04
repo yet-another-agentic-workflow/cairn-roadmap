@@ -1,0 +1,17 @@
+id: T028
+title: "Shrink keepclone's lead memory to what is keepclone's own"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-05
+ai_confidence:
+ai_confidence_reason:
