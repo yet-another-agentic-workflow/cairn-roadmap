@@ -1,53 +1,75 @@
-# Run a plan's gate lines before anyone builds on them
+# Let the executor show a task is done, and a reviewer judge it
 
 # Abstract
 
-A plan's done gate keeps carrying mechanical lines that cannot answer
-their question, and each is found by an executor at its baseline, one
-task at a time. Two prose sharpenings have not stopped it.
+A plan ends in a done gate: shell lines the preparer writes before the
+change, each with the result it should give afterwards. The preparer
+cannot run them on the finished tree, so the lines keep failing to
+answer their question, and executors either stop or bend the code to
+pass them. This task replaces the prediction with evidence the executor
+gives after the change, judged by a reviewer.
 
 # Context
 
-The keepclone ledger acted on this twice on 2026-08-22: task-execute's
-baseline before the first edit, and task-prepare's "narrow enough that
-only this task's change can move it". The baseline now catches most of
-these lines, but late and by hand. The shapes that recur:
+This task first asked for a command, `roady task gate`, that runs the
+gate lines when the plan is written. The design round of 2026-10-04
+dropped that: work landing between preparation and execution still
+moves the tree, and the executor would lose the baseline it takes just
+before its own edits. The frame is in `cairn: doc/design-notes/2026-10-04-agency-and-evidence.md`, sections "Three scopes,
+three owners" and "The evidence contract".
 
 ```yaml
-grep_hits_the_explanation: "a 'returns nothing' grep finds the doc
-  comment that says why the thing is absent, so the comment is reworded
-  to pass the line"   # B029 F066 F069 F072 F106 F107 F111 F115 B037 F071
-phrase_split_by_wrapping: "a grep for a sentence finds nothing because
-  the sentence breaks across two lines, before the change and after"
-                      # D011 T073 B100 B112 B130 T071 F117
-pre_existing_hit:     "the line already contradicts its expectation on
-  the base tree"      # F140 F128 F097 F077 F139
-moving_base:          "a diff against main, or against the commit the
-  plan was prepared at, lists other tasks' files once main moves"
-                      # F120 B117 B115 B132 T048 B107 B101
-new_files_invisible:  "git status --porcelain | grep -v '^??' counts
-  nothing for files the task adds"   # F096 F122
+preparer:  writes the plan, and its assumptions as assumptions ("I
+           expect NoteService only in these three files")
+executor:  checks the assumptions at its start, against its own tree; a
+           broken one is a log line and the work goes on. After the
+           change it gives evidence for the acceptance criteria: any
+           commands, tests or readings, with what each showed
+reviewer:  judges whether the evidence shows the intent, runs its own
+           checks, or asks the executor for more. Three exits: accept,
+           back to the executor, or a signal reported to the lead
+           (F085, F083)
+criteria:  the only contract of a task; they say what is different
+           afterwards, never how it is proven
+product:   its suites stay mechanical; which ones run follows from what
+           the diff touched
+lasting:   a line that states a rule for good belongs in an ADR and
+           arch check or a guard, never in a task
 ```
 
-P003 puts a tool above a third sharpening.
+The shapes that recurred under the old gate (about 45 origins in
+keepclone's friction ledger, pass 2026-10-03): a grep that finds the
+comment explaining the absence; a phrase split by line wrapping; a line
+already true on the base tree; a diff against a base that moves; new
+files hidden from `git status`.
+
+cairn has no skill for reviewing a task; leads brief reviewers from a
+memory file.
 
 # Goal
 
-A gate line that cannot answer its question is found when the plan is
-written, by a command, not by the executor's reading.
+Nobody writes a proof for a change they cannot see. The executor shows
+the task is done with what it knows after the change, and a reviewer
+who did not write the change judges that.
 
 # Acceptance Criteria
 
-- `roady task gate <ID>` runs the Definition of done's lines that need
-  no toolchain (grep, git diff, git status) and prints each output
-  beside the expectation its comment states.
-- It warns when a grep for a phrase finds nothing line by line but finds
-  it with the file's line breaks joined.
-- It warns when a diff names `main` or a fixed commit rather than the
-  branch point.
-- `task-prepare` runs it before hand-over, and `task-execute` uses its
-  output as the baseline.
+- `task-prepare` and the plan template ask for assumptions and for the
+  product checks the paths imply, and no longer for predicted gate
+  lines with expected output.
+- `task-execute` checks the assumptions before the first edit, logs a
+  broken one without escalating, and ends in evidence per acceptance
+  criterion in the result.
+- A skill `task-review` ships with roady: fresh context, the evidence
+  judged against the criteria, its own checks, and the three exits.
+- The store's rule files say the same, mirrored into both stores.
+- The five shapes above are named in the skill text as what the old
+  gate produced, so a preparer does not write them back in.
 
 # Evidence
 
-- keepclone friction ledger, pass 2026-10-03: about 45 origins in all, the main ones listed above.
+- keepclone friction ledger, pass 2026-10-03: about 45 origins.
+- `cairn: doc/design-notes/2026-10-04-agency-and-evidence/`: first
+  reviews found defects in 10 of 13, 9 of 13, 14 of 14 and 9 of 9
+  tasks; the serious ones came from the reviewers' own probes, not
+  from gate lines.
