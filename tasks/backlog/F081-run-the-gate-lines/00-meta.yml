@@ -1,22 +1,22 @@
 id: F081
-title: "Run a plan's gate lines before anyone builds on them"
+title: "Let the executor show a task is done, and a reviewer judge it"
 status: backlog
 epic: E17
 milestone: v0
-abstract: "Gate lines that cannot answer their question are found by the executor, one at a time"
+abstract: "A plan's done gate asks the preparer to predict the proof, and the prediction keeps failing"
 components:
   - meta
 depends_on: []
-impact: 6
+impact: 7
 confidence: 6
-ease: 4
-ICE: 144
+ease: 5
+ICE: 210
 evidence_confidence: 9
 consistency: 6
 created: 2026-10-03
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Which lines the tool may run and how an expectation is written are
-  open; two prose fixes came first and the shapes still recur.
+  The contract was settled with the maintainer on 2026-10-04; the
+  wording in three skills and the plan template is the open part.
 derives_from:
-  - P003
+  - P001
