@@ -1,1 +1,3 @@
 probe/F086-runs.jsonl
+probe/F086-runs-*.jsonl
+probe/F086-task-status-*.jsonl

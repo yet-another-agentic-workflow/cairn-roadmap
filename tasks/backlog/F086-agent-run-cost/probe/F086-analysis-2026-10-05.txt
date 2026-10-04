@@ -1,0 +1,301 @@
+
+## 0. Coverage
+runs 853 from 2026-09-04 to 2026-10-04
+  project      kind  runs
+    cairn      lead     2
+    cairn  subagent    52
+keepclone      lead    92
+keepclone  subagent   707
+subagent role sources {'prompt': 60, 'description': 573, 'none': 38, 'writer': 21, 'survey': 48, 'device': 14, 'updater': 5}
+subagents with a task id 678 of 759
+models (API calls) {'claude-fable-5-1': 4217, '<synthetic>': 67, 'claude-opus-5': 20506, 'claude-opus-5-5': 37127, 'claude-sonnet-5': 495}
+
+## A. Per role: size of a run (medians; totals where marked)
+    role  runs  act min  act h tot  wall min  calls  ctx1 k  peak k  proc M  proc M tot  est $  est $ tot
+    lead    18     59.5       23.2     928.1  198.0      48     444    55.4        1365  42.11        829
+    main    76     17.6       30.6      47.7   71.0      47     209    10.6        1452   8.04       1027
+preparer   168      9.3       30.1       9.4   49.5      40     160     5.6        1152   1.91        544
+executor   209     22.6       98.9      29.6    102      34     220    15.7        5093   5.94       2253
+reviewer   197     12.4       45.5      13.8     49      34     131     4.7        1213   1.92        555
+   filer    59      6.4        7.2       6.4     48      39     128     4.4         350   1.67        122
+   other   126      4.0       13.9       3.9   22.0      30     101     1.6         420   1.20        232
+token classes (all runs, exact): {'input': '0M (0.0%)', 'write_5m': '160M (1.4%)', 'write_1h': '37M (0.3%)', 'read': '10821M (98.0%)', 'output': '25M (0.2%)'}
+est cost all runs: $5562
+est cost by token class: {'input': '0%', 'write': '25%', 'read': '62%', 'output': '13%'}
+
+## 1. Where the time goes: share of active time (sum per role)
+    role  act h  model%  test  build  lint  commit  device  shell  git  board  wait  read  edit  agent
+    lead     23      88     3      0     0       1       0      2    1      3     0     0     0      1
+    main     31      81     6      1     1       0       0      6    0      2     1     0     1      0
+preparer     30      87     2      0     0       0       0      6    0      3     0     0     1      0
+executor     99      62    17      4     2       1       2      8    1      1     3     0     1      0
+reviewer     46      50    29      3     1       0       0     11    2      1     2     0     1      0
+   filer      7      82     1      0     0       0       0      9    0      6     0     0     2      0
+   other     14      72     3      2     1       0       7     11    1      2     2     0     0      0
+
+model seconds per API call (median of run medians):
+    role  s/call  mean ctx
+    lead    18.0    263670
+    main    11.7    137787
+preparer     9.4    108472
+executor     8.0    153682
+reviewer     7.2     95306
+   filer     6.0     94830
+   other     8.5     67170
+
+single tool waits over 5 min, by kind: {'wait_bg': 12, 'test': 15, 'shell': 15, 'build': 2, 'other_tool': 2, 'device': 1, 'read': 1, 'edit': 1}
+    1148 s  edit    main      {keepclone}/keepclone/doc/design-notes/2026-09-07-crdt-
+    1035 s  other_tool executor  {'path': '{keepclone}/wt-f106'}
+     602 s  test    reviewer  find core/crates -name '*.rs' -exec touch {} + && touch core/bindings/
+     602 s  wait_bg executor  until [ "$(cut -d. -f1 /proc/loadavg)" -lt 5 ]; do sleep 15; done; upt
+     602 s  test    executor  until grep -q "^exit\|test result" /tmp/claude-1000/{workspace}-k
+     602 s  wait_bg executor  until ! pgrep -f "agent-afc71b73bf4eb30b8.*flutter_tools|flutter_tools
+     602 s  test    executor  until grep -qE "tests passed|Some tests failed|issues? found|error" /t
+     602 s  test    reviewer  until ! pgrep -f "cargo test --no-fail-fast" > /dev/null; do sleep 10;
+     601 s  test    preparer  cd core && B117_ARM=N=1 CARGO_TARGET_DIR={keepclone}/ag
+     601 s  test    reviewer  cd {keepclone}/keepclone/.claude/worktrees/agent-ae102c
+
+## 1b. Test runs and repeats
+  project      role  test calls     h  repeats  rep h  no-edit reruns  no-edit h
+    cairn  executor         301   0.5      202    0.4              39        0.1
+    cairn      lead           6   0.0        0    0.0               0        0.0
+    cairn     other           1   0.0        0    0.0               0        0.0
+    cairn  preparer          18   0.0        4    0.0               4        0.0
+    cairn  reviewer         121   0.3       84    0.2              26        0.1
+keepclone  executor        2987  16.8     1517   10.3             535        2.3
+keepclone     filer          91   0.0       31    0.0              31        0.0
+keepclone      lead          58   0.8       20    0.4              17        0.4
+keepclone      main         494   1.8      170    0.7             121        0.5
+keepclone     other          78   0.4       27    0.1              23        0.1
+keepclone  preparer         153   0.7       30    0.2               9        0.1
+keepclone  reviewer        1587  13.5      754    6.5             281        2.1
+repeats = same command again in the run; no-edit = and no Edit/Write since (edits by shell are not seen)
+
+reviewer runs with a task: 193, 160 ran tests; test time 13.8 h, of which 7.4 h on a command the task's executor also ran
+reviewer test minutes per run that tested: median 3.8, p90 11.3
+
+commits (the hook runs inside the commit call):
+  project      role  commits  med s    h  right after a test    h
+    cairn  executor       35     18  0.2                  14  0.1
+    cairn      lead       47      1  0.1                   4  0.0
+    cairn     other        2      2  0.0                   0  0.0
+    cairn  preparer        8      1  0.0                   2  0.0
+    cairn  reviewer       11      0  0.0                   3  0.0
+keepclone  executor      469      4  0.7                 187  0.3
+keepclone     filer        8      2  0.0                   0  0.0
+keepclone      lead      245      2  0.3                  94  0.1
+keepclone      main       19      2  0.0                   8  0.0
+keepclone     other       32      1  0.0                   5  0.0
+keepclone  preparer        7      5  0.0                   3  0.0
+keepclone  reviewer       40      3  0.0                  23  0.0
+
+## 2. Where the tokens go
+    role  brief chr  ctx@1 k  ctx@10 k  start%  tools/call  small%  small ctx%  1st edit call  1st edit min
+    lead       1855       48        96      15        0.81      24          25           31.0           8.3
+    main        130       47        73      22        1.07      29          32             34           8.2
+preparer       4218       40        73      30        1.19      22          29             35           6.2
+executor       4115       34        78      18        1.32      36          40             22           3.2
+reviewer       4305       34        75      31        1.24      29          33             22           4.9
+   filer       3859       39        71      34        1.33      19          22           34.0           3.1
+   other       2796       30        68      30        1.34      27          33           15.5           3.9
+subagent small rounds by the tools whose results came before them: edit 29%, shell 25%, test 8%, git 7%, handback 5%, board 5%, read 3%, device 3%
+start% = share of all context tokens that is the first call's context carried by every later call
+small = calls after less than 300 characters of new input
+
+context fill: characters added to context, by source (share):
+    role  chars                                                                                      largest sources
+    lead    18M  in:peer 27%, own:brief 20%, own:tool_input 10%, own:text 9%, shell 8%, in:notification 5%, board 5%
+    main    29M                    shell 42%, own:tool_input 25%, read 12%, board 5%, rules 5%, own:text 3%, meta 2%
+preparer    46M                  shell 48%, own:tool_input 20%, read 11%, rules 10%, board 4%, in:message 2%, git 2%
+executor    87M                        own:tool_input 31%, shell 31%, read 20%, rules 5%, test 3%, edit 2%, board 2%
+reviewer    39M                        shell 42%, own:tool_input 18%, git 14%, read 13%, rules 3%, test 3%, board 2%
+   filer    13M                         shell 39%, own:tool_input 24%, rules 14%, board 8%, read 7%, meta 2%, git 2%
+   other    23M                       shell 43%, read 28%, own:tool_input 17%, rules 4%, board 2%, git 2%, device 1%
+
+calibration: 2.58 characters per token of new context (estimate)
+carried: a source's size x the calls after it, in tokens (estimate), and its est $ at the cache-read price:
+    role  carried M  % of reads                                                                                  top sources
+    lead       1010          75  in:peer 252M $64, own:brief 196M $51, shell 118M $34, own:tool_input 91M $26, board 65M $18
+    main        948          66        shell 419M $205, own:tool_input 191M $94, read 169M $79, board 51M $24, rules 38M $18
+preparer        664          59            shell 349M $97, read 92M $32, rules 85M $26, own:tool_input 65M $22, board 27M $8
+executor       3454          69     shell 1086M $322, read 982M $302, own:tool_input 830M $259, rules 195M $62, test 76M $24
+reviewer        641          54              shell 304M $79, git 98M $23, read 96M $30, own:tool_input 71M $20, rules 25M $8
+   filer        201          59                shell 88M $20, rules 39M $9, own:tool_input 28M $8, board 17M $4, read 14M $3
+   other        222          55               shell 93M $28, read 70M $21, own:tool_input 25M $8, rules 13M $5, device 6M $1
+
+largest single tool results (characters):
+    79115 executor  read   {keepclone}/keepclone/.claude/worktrees/agent-a9907cfb08ee6c2cb/m
+    71606 executor  read   {keepclone}/keepclone/.claude/worktrees/agent-a922c3a1815febeed/m
+    70383 executor  read   {keepclone}/keepclone/.claude/worktrees/agent-a2b9ca06c44b35a90/m
+    68606 executor  read   {keepclone}/keepclone/.claude/worktrees/agent-a9bfc02b1ec14e43d/c
+    66872 other     read   ~/.claude/projects/{keepclone}-agent1/679e3a1d-42da-4b15-b4
+    66296 other     read   ~/.claude/projects/{keepclone}-agent1/679e3a1d-42da-4b15-b4
+    65746 other     read   /tmp/claude-1000/{keepclone}-agent1/6e2e8864-01d6-4439-a1b8-3b049
+    65194 reviewer  read   /tmp/claude-1000/{keepclone}-agent1/4f7f8cb8-a6ef-4484-aa6e-0ca60
+results over 40k characters, by role: {'lead': 5, 'main': 20, 'reviewer': 19, 'preparer': 19, 'other': 30, 'executor': 51, 'filer': 2}
+
+## 3. Resumes and cache rewrites
+    role  runs  resumed  messages  rewrites  med written k  written M  extra est $
+    lead    18       18      1105        35            260         10          163
+    main    76        6         7        16            217          3           31
+preparer   168       36        57        15            154          2           13
+executor   209      112       184       145            191         30          153
+reviewer   197       69        90        73            128         10           49
+   filer    59        3         6         0              0          0            0
+   other   126        8         9        23             32          2           15
+rewrites by run kind, cause, time since the previous call:
+  lead     none         <5m       3 rewrites   0.7M tokens
+  lead     peer         5-60m     1 rewrites   0.0M tokens
+  lead     peer         >1h       2 rewrites   0.5M tokens
+  lead     prompt       5-60m     2 rewrites   0.5M tokens
+  lead     prompt       <5m       3 rewrites   0.2M tokens
+  lead     prompt       >1h      40 rewrites  11.3M tokens
+  subagent message      5-60m   154 rewrites  27.6M tokens
+  subagent message      <5m      25 rewrites   5.1M tokens
+  subagent message      >1h      17 rewrites   3.0M tokens
+  subagent none         5-60m    18 rewrites   2.6M tokens
+  subagent none         <5m      20 rewrites   1.4M tokens
+  subagent notification 5-60m    18 rewrites   3.5M tokens
+  subagent notification <5m       4 rewrites   0.8M tokens
+cache writes by TTL (exact tokens): {'5m': '160M', '1h': '37M'}
+
+a fresh run, to compare with a resume (medians):
+    role  fresh ctx@10 k  fresh min to call 10  fresh min to 1st edit  resume rewrite k
+preparer              73                   0.8                    6.2               146
+executor              78                   0.8                    3.2               194
+reviewer              75                   1.1                    4.9               128
+subagent resumes more than 5 min after the last call: 171, 31M tokens rewritten, extra est $156 over a cache read
+rewrites after a tool wait over 5 min (no message): 18, 3M tokens, extra est $15
+
+## 4. Per task: runs, review rounds, cost, lead time
+tasks with runs 182 | with an executor run 157 | of those accepted (done) 156
+tasks by reviewer runs (4 = 4 or more): {0: 17, 1: 123, 2: 9, 3: 4, 4: 4}
+reviewer runs  tasks  runs  agent act min  proc M  est $  start->accept h  review est $
+            0     17   2.0             66      47   33.5              0.9             0
+            1    123   3.0             54      30   10.0              0.7             2
+            2      9   5.0             91      52   22.9              1.2             3
+            3      4   9.5            134      86   55.1              1.7            18
+            4      4  19.5            171     138   70.2              4.4            20
+runs per worked task (mean): {'preparer': '1.01', 'executor': '1.33', 'reviewer': '1.22', 'filer': '0.06', 'other': '0.50'}
+start -> accept, 156 accepted tasks: median 0.8 h, p75 1.3 h, p90 3.3 h
+  start -> first review status: median 0.4 h; review status -> accept: median 0.3 h; ready -> start: median 0.2 h
+  last reviewer run ends -> accept: median 0.02 h, p75 0.10 h
+most expensive tasks (agent runs only):
+  keepclone F090 runs 26 (prep 1 exec 1 rev 8) act 195 min est $151 lead 4.1 h
+  keepclone F097 runs 15 (prep 1 exec 9 rev 3) act 245 min est $144 lead 15.3 h
+  keepclone F110 runs 10 (prep 1 exec 5 rev 1) act 224 min est $134 lead 6.3 h
+  keepclone B041 runs 3 (prep 1 exec 1 rev 1) act 148 min est $96 lead 1.8 h
+  keepclone F109 runs 6 (prep 1 exec 2 rev 1) act 127 min est $95 lead 6.8 h
+  keepclone T024 runs 4 (prep 2 exec 1 rev 1) act 132 min est $93 lead 3.9 h
+  keepclone F091 runs 25 (prep 1 exec 1 rev 22) act 130 min est $79 lead 4.6 h
+  keepclone F151 runs 5 (prep 1 exec 1 rev 1) act 192 min est $78 lead 2.7 h
+
+## 5. The spread: most expensive 10% of subagent runs
+ranked by tokens processed (not $, which mixes model prices)
+top 75 runs: 46% of subagent tokens, 46% of est cost; threshold 24.3M tokens
+weeks of top runs: {'2026-W39': 54, '2026-W38': 18, '2026-W40': 3} | tasks: {'F110': 3, 'F151': 2, 'B041': 2, 'F109': 2, 'F116': 2, None: 2}
+roles in top: {'executor': 68, 'preparer': 2, 'other': 1, 'filer': 1, 'reviewer': 3} | in rest: {'executor': 141, 'preparer': 166, 'reviewer': 194, 'other': 125, 'filer': 58}
+measure (median)  top 10%    rest
+       api calls    181.0    49.0
+      active min     40.8     9.9
+      peak ctx k    336.6   142.8
+      mean ctx k    229.4   101.1
+         ctx@1 k     38.7    34.0
+     brief chars   5116.0  3961.0
+     messages in      1.0     0.0
+        rewrites      1.0     0.0
+      test calls     20.0     1.0
+           edits     62.0     5.0
+          errors      5.0     2.0
+    opus 5 share      0.0     0.0
+     fable share      0.0     0.0
+executor: top 10% runs = 39% of role est cost; median top $36.4 vs rest $5.3
+reviewer: top 10% runs = 31% of role est cost; median top $8.7 vs rest $1.7
+preparer: top 10% runs = 34% of role est cost; median top $9.5 vs rest $1.8
+
+## 6. The lead (main session with 5+ Agent launches)
+ session        date      model  wall h  act h  calls  agents  ctx k 1st/25/50/75%/peak  k/act h  lead $  subagents $  lead share
+00fab050  2026-09-15  fable-5-1    15.0    1.0    172      11        47/179/278/348/401      363      43          333         11%
+16c4e0a2  2026-09-15     opus-5    44.0    1.5    281      30        38/119/215/329/422      256      72          319         18%
+acf8037f  2026-09-17     opus-5     9.4    0.8    144      15        42/105/152/206/286      314      17          111         13%
+09a77f37  2026-09-20  fable-5-1    12.2    0.8    152      26        52/167/237/293/349      368      31          302          9%
+ab4fcb84  2026-09-20  fable-5-1    14.0    0.8    161      28        46/156/240/339/473      523      41          366         10%
+5ebdddbf  2026-09-21  fable-5-1    18.3    1.0    209      18        54/190/291/382/443      397      43          415          9%
+4a8e4ad7  2026-09-22  fable-5-1    16.7    0.7     98      22        47/149/217/265/309      380      22          152         12%
+738ed923  2026-09-22  fable-5-1     4.1    0.9    148      22        54/176/258/326/379      362      24           68         26%
+4869794d  2026-09-22  fable-5-1     7.0    2.5    443     111        54/283/503/713/907      339      91          251         27%
+bcec0291  2026-09-23  fable-5-1    17.3    1.4    187      46        48/185/277/368/445      284      38          113         25%
+207e1182  2026-09-23  fable-5-1    21.2    2.4    277      61        55/218/346/459/572      220      64          141         31%
+679e3a1d  2026-09-24  fable-5-1    26.3    1.9    352      53        48/211/369/542/717      354      74          231         24%
+5908bb7c  2026-09-25  fable-5-1    11.0    1.9    326      49        49/236/355/499/641      305      66          166         29%
+4f7f8cb8  2026-09-26  fable-5-1    22.5    2.0    314      51        57/269/397/550/700      320      78          302         20%
+eb420072  2026-09-27  fable-5-1     6.9    1.4    348      52        57/258/396/529/665      426      59          204         22%
+a76a13e3  2026-10-02   opus-5-5     4.5    0.6    183      12        45/135/180/274/344      484      13           15         45%
+56c23f6d  2026-10-03   opus-5-5    22.5    1.0    268      40        42/191/299/425/553      509      33          151         18%
+b130f932  2026-10-04  fable-5-1    16.0    0.6    144      13        42/118/189/253/309      447      21           48         31%
+leads: 18, wall 289 h, active 23 h, 4207 calls; tokens (exact) {'input': '0M', 'write_5m': '0M', 'write_1h': '18M', 'read': '1343M', 'output': '4M'}; est $829 = 18% of their sessions (lead + subagents $3687)
+lead model s/call: median 18.0; peak context median 444k, max 908k; compactions 1
+lead cache rewrites: 35, 10M tokens; by time since the previous call {'>1h': 29, '<5m': 3, '5-60m': 3} (leads write with the 1-hour TTL)
+
+what fills a lead's context (%% of characters added):
+ session  agent reports  own briefs  own text  own tool input  own checks  maintainer  rules/skills  rest
+00fab050             23           8         9              20          34           1             4     2
+16c4e0a2             18          14        14              16          25           3             9     0
+acf8037f             20          16        30               4          22           8             0     0
+09a77f37             30          18        15               7          22           2             2     4
+ab4fcb84             35          23        11               4          23           1             0     2
+5ebdddbf             33          19        13              11          22           1             0     1
+4a8e4ad7             41          19         6               9          15           2             1     6
+738ed923             30          19        10              11          25           1             1     4
+4869794d             46          28         4               7           6           0             1     8
+bcec0291             45          20         7               7          13           2             0     4
+207e1182             40          24         4               9          14           1             0     9
+679e3a1d             49          22         6               9          11           1             0     2
+5908bb7c             38          23         3              10          17           0             0     8
+4f7f8cb8             41          22         5              11          19           0             0     1
+eb420072             38          21         2              13          22           0             0     4
+a76a13e3             12           8        16              15          40           4             3     2
+56c23f6d             48          16        12               8          12           2             1     2
+b130f932             20          11        17              12          26          13             2     0
+the same, weighted by the calls that re-read it (carried): agent reports 34%, own briefs 19%, own text 6%, own tool input 9%, own checks 25%, maintainer 1%, rules/skills 2%, rest 4%
+
+main sessions with fewer than 5 Agent launches (sparring, questions, working alone): 76 sessions, active 31 h, 6572 calls, est $1027; median 18 min, 71 calls, peak 209k
+  by week: {'2026-W38': 15, '2026-W37': 49, '2026-W40': 7, '2026-W36': 5}
+
+## 7. keepclone and cairn; by week
+  project      role  runs  act min  proc M  est $  model%
+    cairn  executor    24     15.8    14.9   4.70      78
+    cairn      lead     2     48.0    54.7  26.90      93
+    cairn     other     6      2.7     1.0   0.55      88
+    cairn  preparer    10     10.0     6.4   2.13      94
+    cairn  reviewer    12     15.2    10.8   3.79      75
+keepclone  executor   185     24.1    16.0   6.63      60
+keepclone     filer    59      6.4     4.4   1.67      82
+keepclone      lead    16     71.3    55.4  43.24      87
+keepclone      main    76     17.6    10.6   8.04      81
+keepclone     other   120      4.1     1.6   1.22      71
+keepclone  preparer   158      9.2     5.6   1.90      86
+keepclone  reviewer   185     12.2     4.3   1.81      48
+    week  runs  est $  prep n/min/M  exec n/min/M  rev n/min/M  tasks  $/task
+2026-W36     5      1       0/0/0.0       0/0/0.0      0/0/0.0      0     0.0
+2026-W37    51    629       0/0/0.0       0/0/0.0      0/0/0.0      0     0.0
+2026-W38   172   1737     20/15/8.5    46/23/16.4     40/3/0.7     18    52.2
+2026-W39   547   2865     138/9/5.2   139/25/15.9   145/14/5.2    130     9.8
+2026-W40    78    329     10/10/6.4    24/16/14.9   12/15/10.8      9    17.7
+
+## 8. Measures of possible waste
+failed or denied tool calls by class (exact): {'outside_worktree': 769, 'nonzero_exit': 571, 'edit_before_read': 492, 'sleep_blocked': 93, 'edit_mismatch': 50, 'denied:automode-blocked': 33, 'missing_file': 20, 'denied:permission-rule': 19, 'denied:user-rejected': 18, 'other': 12, 'bad_input': 12, 'stale_read': 5, 'denied:automode-unavailable': 4, 'denied': 3}
+rounds after them carry ~322M context tokens and ~5.3 h of model time (estimate: one round each)
+outside_worktree + edit_before_read by role: {'lead': 5, 'main': 25, 'reviewer': 292, 'preparer': 266, 'other': 45, 'executor': 557, 'filer': 71}
+model time of the round after each, by class (estimate, h): {'outside_worktree': '1.7', 'nonzero_exit': '1.5', 'edit_before_read': '1.3', 'sleep_blocked': '0.2', 'edit_mismatch': '0.1'}
+lead context above 150k, re-read by every call: ~758M tokens, est $195 (estimate from 40 sampled points per lead)
+lead context above 250k, re-read by every call: ~457M tokens, est $116 (estimate from 40 sampled points per lead)
+inline python scripts (python3 - <<, python3 -c): 3406
+    role  api calls                                                              tool calls by tool
+    lead       4207              Bash 2183, Agent 660, SendMessage 290, Edit 101, Read 84, Write 31
+    main       6572     Bash 5762, Edit 583, Read 328, Write 178, AskUserQuestion 76, ToolSearch 24
+preparer       9195       Bash 8113, Edit 1001, Read 856, Write 568, SubagentHandback 179, Skill 92
+executor      25013  Bash 20283, Edit 7711, Read 2751, Write 1563, SubagentHandback 341, Monitor 89
+reviewer      10235      Bash 10185, Edit 1115, Read 656, Write 367, SubagentHandback 262, Agent 46
+   filer       3185         Bash 2768, Read 591, Edit 414, Write 367, SubagentHandback 61, Skill 43
+   other       4005      Bash 4154, Read 744, Edit 206, SubagentHandback 112, Write 76, WebFetch 39
