@@ -1,0 +1,93 @@
+runs 595
+role source Counter({'description': 498, 'none': 79, 'prompt': 14, 'skill': 4})
+with task id 524
+nested (depth>1) 40
+resumed 152
+role       runs task id tok med M tok total M ctx med k min med h total
+preparer    146     145       5.4         962       156     8.8    24.5
+executor    151     151      17.6        3960       216    24.9    75.4
+reviewer    152     148       5.1        1031       133    13.4    39.6
+filer        57      10       4.6         347       136     6.3     7.0
+updater      10       9       2.5          37       103     3.7     1.0
+other        79      61       2.2         332       122     4.9    10.4
+token mix {'input_tokens': 0, 'output_tokens': 10, 'cache_read_input_tokens': 6533, 'cache_creation_input_tokens': 126}
+duration check: 577 of 588 runs within 60 s of notifications
+  other: Check B111 still reproduces
+  other: Survey Flutter side and slices
+  other: Survey core facade and sync fakes
+  other: Inventory core facade surface
+  other: Inventory auth/device API contract
+  other: Drop device_id on sign-out
+  other: Inventory Dart auth reference
+  other: Write today's decisions to the board
+  other: Write TLS ADR, record side tasks
+  other: Create the post-gate F100 units
+  other: Inventory Flutter frontend tree
+  other: Write the transition design note
+  other: Split F100 on the board
+  other: Run the phone batch on the S23
+  other: Build APK, run emulator batch
+  other: Run T094 measurement on the S23
+  other: Restore the S23, run F151's check
+  other: Extract facts: lead eb420072
+  other: Extract facts: lead 5908bb7c
+  other: Extract facts: lead 4f7f8cb8
+  other: Report frontend auth screens
+  other: Survey frontend note editor
+  other: Inventory editor source files
+  other: Inventory editor widget tests
+  other: Survey core live test harness
+  other: APK batch and emulator checks
+  other: Homework: the account hold during a pass
+  other: Write the sync design note
+  other: Design exploration: sync off the command path
+  other: Rebase B070 and build its APK
+  other: Old client sign-out reasons
+  other: Old client attachment marks
+  other: Read frontend card drag
+  other: Map frontend auth screens as spec
+  other: Frontend spec sweep for F109
+  other: Frontend notes list spec
+  other: Summarise design notes and ADRs
+  other: Read U008 spike branch shapes
+  other: Read F100 and F111-F116 descriptions
+  other: Spike branch API shapes
+  other: ADR sweep for F109
+  other: Investigate frb 2.13 capabilities
+  other: Answer four board questions read-only
+  other: Add core component and classify tasks
+  other: Build debug APK and gather phone checks
+  other: Plain-words rewrite, group 3 (account, platform)
+  other: Plain-words rewrite, group 5 (code health)
+  other: Plain-words rewrite, group 1 (sync)
+  other: Plain-words rewrite, group 2 (editor)
+  other: Drop two steps, fold two screenshot notes
+  other: Plain-words rewrite, group 4 (docs, trash)
+  other: Replace check-page pointers in 10 tasks
+  other: Pilot: rewrite 3 v2.1 task titles
+  other: Fold older check pages into tasks
+  other: Plain-words rewrite, group 6 (notes, lists)
+  other: Draft the how-a-lead-works note
+  other: Move dcb097b device results into tasks
+  other: Reproduce B102 on the emulator
+  other: Seam-check F143 and B081 plans
+  other: Build APK, run emulator checks, write the check page
+  other: Rewrite ADR-0031 for the core
+  other: Map core trash/labels API
+  other: Ground F113, B041, F111 items
+  other: Map core attachment API
+  other: Ground F110, T024, F118, F120 items
+  other: Roadmap archive context
+  other: Core sync API surface
+  other: Map frontend attachment widgets
+  other: F122 Rust re-gate at 76b1545
+  other: Survey frontend batch/selection UX
+  other: Survey core list commands vs Dart
+  other: Survey mobile editor after F113
+  other: Map frontend trash+labels screens
+  other: Ground F112 items
+  other: Survey core checklist API
+  other: Frontend sync UI reference
+  other: Ground F115, F116 items
+  other: Survey frontend checklist reference
+  other: Drive F111 device checks over adb
