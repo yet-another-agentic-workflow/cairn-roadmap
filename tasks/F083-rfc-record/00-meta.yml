@@ -1,6 +1,6 @@
 id: F083
 title: "Give a question for the maintainer a record of its own, the RFC"
-status: in-progress
+status: review
 epic: E17
 milestone: v0
 abstract: "What a lead asks the maintainer lives in chat, memory files and task text, and is counted by hand"
