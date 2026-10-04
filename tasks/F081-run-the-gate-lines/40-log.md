@@ -63,3 +63,56 @@ The store had uncommitted changes that are not this task's when the
 edits were made: `tasks/backlog/` for F084 and F085, and an untracked
 F083 plan. Only `instructions.md`, `00-RULES.md`, `schema.yml` and this
 task's directory are this task's.
+
+## Review round 1
+
+Findings from the lead's review, each with what changed. All fixes are
+in one commit on top of `8ab81b6`, without a footer.
+
+1. **`task-review` told the reviewer to change code, yet forbade
+   edits, and pointed at the executor's worktree.** The reviewer now
+   works in its own checkout of the branch tip (its own worktree, or a
+   copy where the change is not committed), never in the executor's.
+   `may` allows probing in that copy and discarding it; `must_not`
+   forbids touching the executor's worktree or branch. For a text-only
+   change, the mutation is replaced by reading each changed passage as
+   the agent who must follow it.
+2. **A second round had nowhere to read answers from.** Lead's
+   decision: the executor answers each finding in `40-log.md` under
+   `Review round N` and updates `50-result.md` in place. Now said in
+   `task-execute` §5, in `task-review`'s `back` exit, and in the
+   store's Review Rules (`instructions.md`, still uncommitted).
+3. **"the case below" was ambiguous.** `task-execute` §1 now says: stop
+   and escalate only when a broken assumption leaves no way to follow
+   the plan inside its Boundaries; otherwise log it and go on.
+4. **A report could not carry a signal with findings.** The `signal`
+   exit says it does not stop the review and one report can carry both;
+   the report shape has `findings` and `signals`, and `exit` allows
+   `back and signal`.
+5. **`task-prepare` lost "a criterion nobody can check is a wish".**
+   Restored: each criterion must be one that evidence can show.
+6. **The five shapes belong where the evidence is written.** Lead's
+   decision, overriding veto row 11: the list is in `task-execute` §3
+   and stays in `task-review`; `task-prepare` keeps one sentence (write
+   no check with its expected output, because it predicts a tree you
+   cannot see) and names `task-execute` for the shapes.
+7. **`transition.py` docstring said every skill ends in a status
+   change.** Now "every skill but `task-review`, which writes
+   nothing". Docstring only.
+8. **`task-review` over 110 lines.** Now 110: the diagram, the repeated
+   "lead, or the maintainer where no lead runs" and the "leave the tree"
+   line are gone; §5 is folded into the `back` exit; Input and Scope
+   share one block. One sentence says a brief may ask for another
+   report shape, with the same content.
+9. **`cairn context` failing.** `task-review` says to note the error
+   and go on.
+
+`task-execute` is now 311 lines, over the plan's 304: the five-shape
+list (finding 6) and the round-N sentence (finding 2) are the growth.
+`task-prepare` is 175.
+
+## Review round 1, closed by the lead
+
+Tip after the round: `8600218`. The same reviewer re-checked it and
+accepted. The lead mirrors the rule files into keepclone's store at
+the accept.
