@@ -1,17 +1,20 @@
 id: T028
 title: "Shrink keepclone's lead memory to what is keepclone's own"
 status: backlog
-epic:
+epic: E17
 milestone:
-abstract:
-components: []
+abstract: "A keepclone lead reads its manual twice: the milestone-lead skill and a memory file that still holds the same rules"
+components: 
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 4
 created: 2026-10-05
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The list of rules is written; the step itself is the maintainer's,
+  in a file a cairn lead may not shrink on its own.

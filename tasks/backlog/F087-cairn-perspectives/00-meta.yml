@@ -1,17 +1,20 @@
 id: F087
 title: "Give cairn its own perspective files, so its RFCs can be reviewed"
 status: backlog
-epic:
+epic: E17
 milestone:
-abstract:
-components: []
+abstract: "cairn has no perspective files, so no RFC in cairn can be reviewed by an agent"
+components: 
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 6
+ease: 6
+ICE: 180
+evidence_confidence: 9
+consistency: 5
 created: 2026-10-05
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  What cairn's vision and its users are is the maintainer's to say;
+  nothing is drafted.
