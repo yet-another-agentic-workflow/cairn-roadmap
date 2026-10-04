@@ -255,3 +255,7 @@ After the re-check the lead corrected two lines of the store's
 Noticed, not fixed: `rfc verdict` prints `recorded by "…"` without
 escaping inner quotation marks (`cli.py`, `write_verdict`); `show`
 escapes them.
+
+The lead rebased the branch onto main (`59cad87`, a design-note commit
+that touches no file of this task): no conflict, both suites and
+`adr check` pass. The tip is now `5b66805` (was `a20df4c`).

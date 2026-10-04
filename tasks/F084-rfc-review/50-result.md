@@ -3,14 +3,14 @@
 ## Commit
 
 Committed on branch `feat/F084-rfc-review` in the cairn repository, cut
-from e310145, as the lead asked. Tip: a20df4c.
+from e310145, as the lead asked. Tip: 5b66805 (a20df4c before the lead's rebase).
 
 ```text
 ab08754 feat(rfc): let an agent review an rfc from the project's perspectives
 8e5498e feat(rfc): give the reviewing agent one short skill to follow
 fffb8fd doc(rfc): say where perspectives live and how a review is counted
 5a385e1 feat(rfc): record a verdict in a human's name, and say who wrote it   (Closes F084)
-a20df4c fix(rfc): keep every verdict in a human's name, and the option it took   (review round 1)
+5b66805 (a20df4c before the lead's rebase) fix(rfc): keep every verdict in a human's name, and the option it took   (review round 1)
 ```
 
 Store changes, uncommitted, for the lead to commit and mirror (the
