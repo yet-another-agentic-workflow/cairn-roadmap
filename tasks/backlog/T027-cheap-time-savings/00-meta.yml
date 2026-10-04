@@ -1,17 +1,20 @@
 id: T027
 title: "Stop agents losing time on refused calls, repeated tests and long output"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E17
+milestone: v0
+abstract: "Agents spend hours on tool calls that are refused, tests re-run with nothing changed, and long output they re-read at every step"
+components: 
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 6
+ease: 6
+ICE: 216
+evidence_confidence: 8
+consistency: 5
 created: 2026-10-05
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The sizes are measured; which of the four can be fixed by skill text
+  and which need a tool is the preparer's to find out.
