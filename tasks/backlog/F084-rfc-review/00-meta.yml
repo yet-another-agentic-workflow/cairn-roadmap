@@ -1,17 +1,22 @@
 id: F084
 title: "Review an RFC from the project's perspectives before it reaches the maintainer"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E17
+milestone: v0
+abstract: "Every unsure case becomes the lead's decision alone, or lands on the maintainer's desk"
+components: 
+  - meta
+depends_on: 
+  - F083
+impact: 7
+confidence: 5
+ease: 5
+ICE: 175
+evidence_confidence: 8
+consistency: 5
 created: 2026-10-04
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The shape is settled; whether a review by one agent changes outcomes
+  often enough to be worth its cost is what this task is meant to
+  find out.
