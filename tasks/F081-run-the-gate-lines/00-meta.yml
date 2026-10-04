@@ -1,6 +1,6 @@
 id: F081
 title: "Let the executor show a task is done, and a reviewer judge it"
-status: in-progress
+status: review
 epic: E17
 milestone: v0
 abstract: "A plan's done gate asks the preparer to predict the proof, and the prediction keeps failing"
