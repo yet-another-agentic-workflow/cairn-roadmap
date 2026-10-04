@@ -1,17 +1,20 @@
 id: F086
 title: "Record what each agent run cost, in time and tokens"
 status: backlog
-epic:
+epic: E17
 milestone:
-abstract:
-components: []
+abstract: "What a preparer, executor or reviewer run costs is a gut feeling; nothing is measured"
+components: 
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 6
+ease: 6
+ICE: 216
+evidence_confidence: 6
+consistency: 5
 created: 2026-10-04
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  An idea of the maintainer's, written down as given; where the numbers
+  are stored and who writes them is open.
