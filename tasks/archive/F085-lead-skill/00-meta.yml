@@ -1,6 +1,6 @@
 id: F085
 title: "Give a lead its manual in the tools, not in one project's memory"
-status: review
+status: done
 epic: E17
 milestone: v0
 abstract: "How a lead works is a memory file in one project, and leads write the maintainer's consent for them"
