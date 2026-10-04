@@ -1,6 +1,6 @@
 id: F084
 title: "Review an RFC from the project's perspectives before it reaches the maintainer"
-status: in-progress
+status: review
 epic: E17
 milestone: v0
 abstract: "Every unsure case becomes the lead's decision alone, or lands on the maintainer's desk"

@@ -1,0 +1,154 @@
+# F084 — log
+
+Executed under a lead. The lead took over: the status commands (no
+`roady task start` or `task review` was run by the executor), the
+commit (made on the task branch `feat/F084-rfc-review`, cut from
+e310145), and the store edits' commit (left uncommitted for the lead).
+
+## Assumptions, checked on e310145 before the first edit
+
+| Assumption | Held? | What showed it |
+| ---------- | ----- | -------------- |
+| F083 is `done`; `roady rfc` has new, path, check, waiting, show, state | held | F083's meta in the archive says `status: done`; `rfc/cli.py` registers the six |
+| An RFC is `<store>/rfcs/<id>-<slug>/` with `00-meta.yml` and `10-body.md`; the body has `Reviews` | held | `rfc/schema.py` META_FILE, BODY_FILE; fixture schema `required_sections` |
+| A reviewer row has perspective, kind, role, verdict, comment, date; `comment` is a YAML block | partly | the six keys are there (comment and date optional). `comment` is a `string`; the schema asks for a block for a human's words only, and the fixture's RFC002 has a plain one-line agent comment. `rfc review` writes its comment as a block anyway (row 6) |
+| F083's checker allows two rows with one perspective | held | `checking.py` has no rule about it |
+| Vocabulary in `<store>/rfcs/vocabulary.yml`, keys `signals:` and `perspectives:`, word to one line | held | `loading.load_vocabulary`, `schema.vocabulary_file` |
+| `rfc state` refuses with exit 2; its commit-and-report path is callable | held | `report_refusals` returns EXIT_REFUSED = 2; `writing.commit_rfc` and `cli.report_write` are plain functions |
+| `roady/doc/reference/rfc.md` exists and is in test_toolbox.py | held | REFERENCE_PAGES lists it |
+| cairn's store has the `rfc:` section and no `rfcs/vocabulary.yml` | held | the section is identical to the fixture's; `rfcs/` does not exist at all |
+| `roady/skills/` holds the five task skills and no other | differed | it holds six: task-create, task-execute, task-prepare, task-review, task-split, task-update. Nothing in the plan depends on the count |
+| `bin/cairn context` fails with "declares no registries" | held | `error: doc/architecture/slices/schema.yml declares no registries` |
+
+Further differences from the plan's picture of F083:
+
+- The fixture's `rfcs/vocabulary.yml` already holds all ten words of
+  row 11. Phase 1's fixture edit is therefore no edit; the claims are
+  still tested.
+- The flow and the checker live in `rfc/flow.py` and
+  `rfc/checking.py`; the writer path is `rfc/writing.py`
+  (`commit_rfc`, `account`). A left file is named with
+  `roady rfc state <ID> <state>`, which also commits a review's left
+  body edit, so `rfc review` reuses it unchanged.
+
+Base suites on e310145: roady 778 tests OK, cairn 645 tests OK.
+`roady/bin/roady rfc check` in cairn: "rfcs/vocabulary.yml is not
+there", 0 RFCs.
+
+## Judgement calls inside the plan
+
+- `rfc review` rewrites the whole `reviewers:` block, re-emitted with
+  PyYAML, and keeps every line outside it. To keep a human's words, the
+  new file is parsed again and compared with the planned header; any
+  difference outside the filled row refuses the write. A comment line
+  inside the block is refused rather than dropped. On the fixture's
+  RFC001 the diff of a review was the filled row's lines only.
+  `documents.py` said "there is no writer here"; it now holds `emit`,
+  and its docstring says so.
+- A review whose RFC already has an error finding (from another field)
+  is refused, as row 5 says ("the RFC would have an error finding after
+  the write"). A review cannot be written into a broken RFC.
+- `rfc outcomes`: an answer counts as "differs from the recommendation"
+  only when both `answer.chosen` and `recommendation` are non-empty. An
+  answer with no recommendation shows nothing a review changed.
+- `rfc perspective` refuses a name that is not a slug, so `../x`
+  cannot read outside `doc/perspectives/`.
+- `flow.errors_after` was split: `errors_as` takes the changed RFC, so
+  the review writer uses the same checker path. `loading._reviewer` is
+  public as `reviewer_of`. No behaviour of F083 changed in phases 1-6.
+- The mutation runner first gave one false "survived" (M17): two
+  mutations of the same length in the same second shared a stale
+  `__pycache__` entry. The runner now deletes the cache around each
+  mutation; M17 was then killed.
+- I edited `documents.py` once with a `python3` heredoc instead of the
+  Edit tool, against the lead's "Write/Edit for files". The change is
+  the docstring paragraph only.
+
+## Mutations
+
+Each mutation was applied by a scratch runner, the named tests were
+run through `uv run --python 3.11 --with pyyaml -m unittest discover -s
+bin/tests -p <file> -k <name>`, and the file was restored. Every one
+made at least one test fail.
+
+| # | Mutation | Test file, test |
+| - | -------- | --------------- |
+| M01 | perspective: no refusal outside a repository | test_rfc_perspective, in_a_store_with_no_repository |
+| M02 | perspective: a missing file is not refused | test_rfc_perspective, without_a_file |
+| M03 | perspective: a path is taken as a name | test_rfc_perspective, is_a_path |
+| M04 | review: a human's pending row counts as fillable | test_rfc_review, NeverAHumansRowTest |
+| M05 | review: a filled agent row counts as fillable | test_rfc_review, AFilledRowStaysTest |
+| M06 | review: every state is reviewable | test_rfc_review, state_other (5 subtests) |
+| M07 | review: an empty comment passes | test_rfc_review, empty_comment |
+| M08 | review: `pending` accepted as a verdict | test_rfc_review, pending_is_not |
+| M09 | review: of two pending rows the first is filled | test_rfc_review, two_pending |
+| M10 | review: an error after the write is not refused | test_rfc_review, leaving_an_error |
+| M11 | review: the commit takes the whole store | test_rfc_review, TheCommitTest |
+| M12 | review: first row dropped, read-back proof off | test_rfc_review, WhatAWriteKeepsTest |
+| M13 | emit: every text stripped (the proof refuses) | test_rfc_review, WhatAWriteKeepsTest |
+| M14 | review: a human's comment changed, proof off | test_rfc_review, humans_words |
+| M15 | review: blank lines after the block taken into it | test_rfc_review, every_line_outside |
+| M16 | outcomes: a human verdict makes an RFC reviewed | test_rfc_outcomes, WhatIsReviewedTest |
+| M17 | outcomes: a human reject changes the outcome | test_rfc_outcomes, a_mix |
+| M18 | outcomes: another answer than the recommendation ignored | test_rfc_outcomes, a_mix |
+| M19 | outcomes: each reason counted, not each RFC | test_rfc_outcomes, a_mix |
+| M20 | outcomes: an unreadable header not named | test_rfc_outcomes, AnUnreadableHeaderTest |
+| M21 | fixture vocabulary: `maintainer` dropped | test_rfc_perspective, TheVocabularyTest |
+| M22 | fixture cost.md: one line of "Cares about" left | test_rfc_perspective, three_parts |
+| M23 | review: no date written | test_rfc_review, todays_date |
+| M24 | review: no carried and left lines | test_rfc_review, TheCommitTest |
+| M25 | skill: a path in it | test_skills, TheReviewSkillTest |
+| M26 | skill: longer than 60 lines | test_skills, TheReviewSkillTest |
+| M27 | skill: the never-a-human line dropped | test_skills, TheReviewSkillTest |
+| M28 | check: a human verdict without recorded_by passes | test_rfc_verdict, RecordedByIsCheckedTest |
+| M29 | check: asked where the schema has no recorded_by | test_rfc_verdict, schema_has_no_such_key |
+| M30 | check: a pending human row needs recorded_by | test_rfc_verdict, pending_human_row |
+| M31 | check: an agent row needs recorded_by | test_rfc_verdict, agent_verdict |
+| M32 | verdict: an agent's row is fillable | test_rfc_verdict, agents_row_is_refused |
+| M33 | verdict: no one named as recording it passes | test_rfc_verdict, recording |
+| M34 | rows: recorded_by not written | test_rfc_verdict, TheWriterTest |
+| M35 | verdict: the subject does not say in whose name | test_rfc_verdict, commit_says |
+| M36 | rows: the verdict commit takes the whole store | test_rfc_verdict, commits_that |
+| M37 | show: "recorded by" not shown | test_rfc_verdict, names_who |
+| M38 | show: "recorded by" shown on an agent's row | test_rfc_verdict, agents_row_names_nobody |
+| M39 | signed: oldest first | test_rfc_verdict, SignedTest |
+| M40 | signed: pending human rows listed | test_rfc_verdict, SignedTest |
+| M41 | signed: chosen option shown on a reject | test_rfc_verdict, SignedTest |
+| M42 | rows: a `#` dropped from the words | test_rfc_verdict, words_read_back |
+| M43 | fixture RFC004: recorded_by dropped | test_rfc_check |
+
+After phase 7 moved the shared write into `rfc/rows.py`, M04-M15,
+M23 and M24 were run again against the moved code (13 runs, all
+failing as before).
+
+## Phase 7, added by the lead on the maintainer's decision of 2026-10-04
+
+The maintainer settled the open question about `kind: human` rows:
+nothing proves a human wrote a row, and agents may phrase a verdict for
+the maintainer. The protection is against overclaiming, not forgery.
+The lead widened F084 by this phase; it overrides two of the plan's
+boundaries, by the lead's instruction: a field is added to the RFC
+(`recorded_by`, in the fixture's schema and, uncommitted, in cairn's
+store schema), and F083's fixture RFC004 is edited (it has a human
+verdict and now carries `recorded_by: lead`).
+
+- The checker's new rule applies only where the store's schema declares
+  `recorded_by`. A store whose schema predates it could not satisfy the
+  rule: writing the key there is an "unknown key" error. So such a
+  store keeps checking as before until its schema gains the key.
+- `rfc verdict` replaces a human row's verdict even when it already
+  holds one: a maintainer who asked `questions` answers again once the
+  RFC is proposed again. `rfc review` still fills pending agent rows
+  only. This is my reading; the lead may want "pending only" instead.
+- `rfc verdict` requires a comment, as the brief lists `--comment`
+  without saying it is optional.
+- `rfc signed` shows "chose <key>" when the human's verdict is `accept`
+  and the RFC is `accepted`. A reject next to a chosen option would read
+  as an endorsement the human did not give.
+- F083's tests that build a human verdict (state, check, show) now use
+  `human_accept()` from `rfc_store.py`, which adds
+  `recorded_by: maintainer`; their assertions are unchanged.
+- The rule "the lead reads the row back and writes after the yes" is
+  described in rfc.md and the toolbox as what makes `human` a trace. It
+  is not written as a rule in any skill, as the lead said; the store's
+  00-RULES.md names `rfc verdict` and `rfc signed` without it.
