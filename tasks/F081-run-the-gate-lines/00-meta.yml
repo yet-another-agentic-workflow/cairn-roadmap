@@ -1,6 +1,6 @@
 id: F081
 title: "Let the executor show a task is done, and a reviewer judge it"
-status: backlog
+status: ready
 epic: E17
 milestone: v0
 abstract: "A plan's done gate asks the preparer to predict the proof, and the prediction keeps failing"
@@ -16,7 +16,8 @@ consistency: 6
 created: 2026-10-03
 ai_confidence: 4
 ai_confidence_reason: >-
-  The contract was settled with the maintainer on 2026-10-04; the
-  wording in three skills and the plan template is the open part.
+  The contract was settled with the maintainer on 2026-10-04 and the
+  plan is grounded in the skills, the store rules and four review
+  reports; twelve defaults in the plan's veto table are unread.
 derives_from:
   - P001
