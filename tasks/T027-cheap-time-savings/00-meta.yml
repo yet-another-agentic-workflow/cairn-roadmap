@@ -1,6 +1,6 @@
 id: T027
 title: "Stop agents losing time on refused calls, repeated tests and long output"
-status: ready
+status: in-progress
 epic: E17
 milestone: v0
 abstract: "Agents spend hours on tool calls that are refused, tests re-run with nothing changed, and long output they re-read at every step"
