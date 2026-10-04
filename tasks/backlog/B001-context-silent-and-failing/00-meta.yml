@@ -1,17 +1,20 @@
 id: B001
 title: "Make cairn context answer in cairn's own checkout, and say when a path does not exist"
 status: backlog
-epic:
+epic: E17
 milestone:
-abstract:
-components: []
+abstract: "cairn context fails for every path in cairn's own checkout, and answers a mistyped path as if it were real"
+components: 
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 10
+consistency: 5
 created: 2026-10-05
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both behaviours are reproduced; whether the note for a missing path
+  is wanted was asked of the maintainer on 2026-10-04 and not answered.
