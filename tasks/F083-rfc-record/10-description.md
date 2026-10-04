@@ -33,6 +33,12 @@ across:   accepted needs an answer and every required reviewer's
 not_adr:  an ADR is a lasting rule and one possible result of an RFC
 ```
 
+The note names the seven states but not the moves between them, and
+puts `blocks:` on the RFC rather than a field on the task. The flow is
+the maintainer's RFC status flow, set by the lead in `30-plan.md`'s
+veto table; "a task can name the RFC it waits for" is the RFC's
+`blocks:`, a default in the same table.
+
 A human reviewer's comment holds their own words. They may contain
 quotation marks, so the header stores them as a YAML block (`|`), which
 needs no escaping.

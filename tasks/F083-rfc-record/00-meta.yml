@@ -1,6 +1,6 @@
 id: F083
 title: "Give a question for the maintainer a record of its own, the RFC"
-status: backlog
+status: ready
 epic: E17
 milestone: v0
 abstract: "What a lead asks the maintainer lives in chat, memory files and task text, and is counted by hand"
@@ -17,7 +17,9 @@ created: 2026-10-04
 ai_confidence: 4
 ai_confidence_reason: >-
   The record, its states and its layout were settled with the
-  maintainer in the design round of 2026-10-04; the command names and
-  the directory are the preparer's to choose.
+  maintainer on 2026-10-04, and the lead set the state flow from the
+  maintainer's RFC process; the file layout, the command names and the
+  vocabulary file are defaults in the plan's veto table, which the
+  maintainer has not read yet.
 derives_from:
   - P001
