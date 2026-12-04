@@ -1,6 +1,6 @@
 id: F088
 title: "Refuse a commit that carries a home path or a device serial"
-status: backlog
+status: ready
 epic: E17
 milestone: v0
 abstract: "home paths and a device serial reach repositories about to be published, because tools print them and nothing refuses them"
