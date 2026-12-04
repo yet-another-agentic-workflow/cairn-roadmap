@@ -1,17 +1,21 @@
 id: F088
 title: "Refuse a commit that carries a home path or a device serial"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E17
+milestone: v0
+abstract: "home paths and a device serial reach repositories about to be published, because tools print them and nothing refuses them"
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 9
+consistency: 7
 created: 2026-12-04
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The problem and the four commit places are read from the code; where the
+  serial list lives and how store commits are checked are open, and either
+  answer can move the shape of the work.
