@@ -1,0 +1,17 @@
+id: F088
+title: "Refuse a commit that carries a home path or a device serial"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-12-04
+ai_confidence:
+ai_confidence_reason:
